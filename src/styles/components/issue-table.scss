@@ -1,0 +1,57 @@
+.issue-table {
+  width: 100%;
+  display: block;
+  text-align: left;
+
+  pre {
+    overflow: auto;
+    border: 1px dashed var(--extra-border-color);
+    padding: var(--s);
+  }
+
+  tr {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: var(--s);
+  }
+
+  td,
+  th {
+    padding: 0;
+    vertical-align: top;
+    display: block;
+
+    &:first-child {
+      padding-left: 0;
+    }
+  }
+
+  // Field names read like the task detail panel's muted placeholders.
+  th {
+    min-width: 88px;
+    padding-inline-end: var(--s);
+    text-align: left;
+    font-weight: normal;
+    color: var(--text-color-muted);
+  }
+
+  // to shrink the th col to a min
+  td {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    padding-left: 0;
+
+    &,
+    *,
+    .markdown * {
+      user-select: text;
+    }
+
+    ::ng-deep img,
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+  }
+}

@@ -1,0 +1,173 @@
+<ng-container>
+  @if (currentTask()?.issueWasUpdated) {
+    <div @expand>
+      <button
+        class="mark-as-checked"
+        (click)="hideUpdates()"
+        mat-stroked-button
+      >
+        {{ T.F.ISSUE.ISSUE_CONTENT.MARK_AS_CHECKED | translate }}
+      </button>
+    </div>
+  }
+
+  @if (config(); as cfg) {
+    <div class="table-wrapper">
+      <table class="issue-table">
+        @for (field of visibleFields(); track trackByIndex($index)) {
+          <tr [class.description-row]="field.type === IssueFieldType.MARKDOWN">
+            <th>{{ field.label | translate }}</th>
+            <td
+              [class.markdown]="field.type === IssueFieldType.MARKDOWN"
+              [class.full-width]="field.isFullWidth"
+            >
+              @switch (field.type) {
+                @case (IssueFieldType.TEXT) {
+                  {{ getFieldValue(field, currentIssue()) }}
+                }
+                @case (IssueFieldType.LINK) {
+                  @if (getFieldLink(field, currentIssue()); as link) {
+                    <a
+                      [href]="link"
+                      target="_blank"
+                    >
+                      <strong>{{ getFieldValue(field, currentIssue()) }}</strong>
+                    </a>
+                  } @else {
+                    <strong>{{ getFieldValue(field, currentIssue()) }}</strong>
+                  }
+                }
+                @case (IssueFieldType.CHIPS) {
+                  <!-- plain values like the panel's tags, not outlined chips -->
+                  @for (chip of getFieldValue(field, currentIssue()); track $index) {
+                    <!-- separator in the text so copied values keep it -->
+                    <span [attr.title]="chip.description || null"
+                      >{{ chip.name || chip }}{{ $last ? '' : ', ' }}</span
+                    >
+                  }
+                }
+                @case (IssueFieldType.MARKDOWN) {
+                  <div
+                    [data]="getFieldValue(field, currentIssue())"
+                    class="markdown"
+                    markdown
+                  ></div>
+                }
+                @case (IssueFieldType.CUSTOM) {
+                  <issue-content-custom
+                    [field]="field"
+                    [issue]="currentIssue()!"
+                    [config]="cfg"
+                    [task]="currentTask()"
+                  ></issue-content-custom>
+                }
+              }
+            </td>
+          </tr>
+        }
+      </table>
+
+      @if (canUploadAttachment()) {
+        <issue-attachment-upload [task]="currentTask()"></issue-attachment-upload>
+      }
+
+      @if (hasComments()) {
+        <div>
+          @if (isCollapsedIssueComments() && cfg.hasCollapsingComments) {
+            @if (lastComment()) {
+              <h3 class="last-comment-headline">
+                {{ T.F.ISSUE.ISSUE_CONTENT.LAST_COMMENT | translate }}
+              </h3>
+              <div class="comment isLastComment">
+                @if (getCommentAvatar(lastComment(), cfg); as avatar) {
+                  <img
+                    [src]="avatar"
+                    class="author-avatar"
+                  />
+                }
+                <div class="name-and-comment-content">
+                  <div>
+                    <span class="author-name">{{
+                      getCommentAuthor(lastComment(), cfg)
+                    }}</span>
+                    <span class="when">
+                      {{ T.F.ISSUE.ISSUE_CONTENT.AT | translate }}
+                      {{
+                        getCommentCreated(lastComment(), cfg)
+                          | localeDate: 'short' : undefined : locale()
+                      }}
+                    </span>
+                  </div>
+                  @if (getCommentBody(lastComment(), cfg); as body) {
+                    @if (cfg.issueType === 'JIRA') {
+                      <div
+                        [innerHTML]="body | jiraToMarkdown | markdown | async"
+                        class="markdown"
+                      ></div>
+                    } @else {
+                      <div
+                        [innerHTML]="body | markdown | async"
+                        class="markdown"
+                      ></div>
+                    }
+                  }
+                </div>
+              </div>
+            }
+            <button
+              mat-button
+              class="load-comments-and-all-data"
+              (click)="showAllContent()"
+            >
+              <mat-icon>expand_more</mat-icon>
+              {{
+                T.F.ISSUE.ISSUE_CONTENT.LOAD_ALL_COMMENTS
+                  | translate: { nr: commentsLength() }
+              }}
+            </button>
+          } @else {
+            @for (
+              comment of comments()
+                | sort: $safeNavigationMigration(cfg.comments?.sortField);
+              track $index
+            ) {
+              <div class="comment">
+                @if (getCommentAvatar(comment, cfg); as avatar) {
+                  <img
+                    [src]="avatar"
+                    class="author-avatar"
+                  />
+                }
+                <div class="name-and-comment-content">
+                  <div>
+                    <span class="author-name">{{ getCommentAuthor(comment, cfg) }}</span>
+                    <span class="when">
+                      {{ T.F.ISSUE.ISSUE_CONTENT.AT | translate }}
+                      {{
+                        getCommentCreated(comment, cfg)
+                          | localeDate: 'short' : undefined : locale()
+                      }}
+                    </span>
+                  </div>
+                  @if (getCommentBody(comment, cfg); as body) {
+                    @if (cfg.issueType === 'JIRA') {
+                      <div
+                        [innerHTML]="body | jiraToMarkdown | markdown | async"
+                        class="markdown"
+                      ></div>
+                    } @else {
+                      <div
+                        [innerHTML]="body | markdown | async"
+                        class="markdown"
+                      ></div>
+                    }
+                  }
+                </div>
+              </div>
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+</ng-container>

@@ -1,0 +1,112 @@
+<!-- The text keeps the focus, and phones their keyboard, when a button is pressed -->
+<div
+  class="row"
+  (mousedown)="$event.preventDefault()"
+>
+  <div class="set">
+    @for (chip of chips(); track chip.id) {
+      <div
+        class="chip"
+        [class.isOpen]="panel.view()?.field === chip.field"
+      >
+        <button
+          type="button"
+          class="action-btn has-value"
+          [class.deadline-chip]="chip.field === 'deadline'"
+          [class.tag-item]="chip.field === 'tags'"
+          [class.new-tag]="chip.isNewTag"
+          [attr.data-test]="'add-task-bar-' + chip.field + '-btn'"
+          [attr.aria-expanded]="panel.view()?.field === chip.field"
+          [matTooltip]="FIELDS[chip.field].shortcut"
+          matTooltipPosition="above"
+          (click)="toggle(chip.field, $event)"
+        >
+          @if (chip.priority; as priority) {
+            <task-priority-indicator
+              [priority]="priority"
+              aria-hidden="true"
+            ></task-priority-indicator>
+          } @else {
+            <mat-icon
+              [class.isEmoji]="chip.isEmoji"
+              [fontIcon]="chip.icon"
+              [style.color]="chip.color"
+            ></mat-icon>
+          }
+          <span class="label">{{ chip.label }}</span>
+        </button>
+        @if (chip.clear) {
+          @let clearLabel = FIELDS[chip.field].clearLabelKey ?? T.G.REMOVE | translate;
+          <button
+            type="button"
+            class="clear-btn"
+            [attr.data-test]="'add-task-bar-clear-' + chip.field + '-btn'"
+            [attr.aria-label]="clearLabel + ': ' + chip.label"
+            [matTooltip]="clearLabel"
+            matTooltipPosition="above"
+            (click)="clear(chip)"
+          >
+            <mat-icon fontIcon="close"></mat-icon>
+          </button>
+        }
+      </div>
+    }
+
+    @if (stateService.noteTxt() && !stateService.isNoteExpanded()) {
+      <div class="chip">
+        <button
+          type="button"
+          class="action-btn has-value"
+          (click)="noteClick.emit()"
+        >
+          <mat-icon fontIcon="chat"></mat-icon>
+          <span class="label">{{ T.F.TASK.ADDITIONAL_INFO.NOTES | translate }}</span>
+        </button>
+      </div>
+    }
+  </div>
+
+  <div
+    #unsetEl
+    class="unset"
+  >
+    @for (item of unsetFields(); track item.field) {
+      <button
+        type="button"
+        class="action-btn"
+        [class.isCutOff]="panel.hiddenFields().includes(item.field)"
+        [class.isOpen]="panel.view()?.field === item.field"
+        [attr.data-test]="'add-task-bar-' + item.field + '-btn'"
+        [attr.aria-expanded]="panel.view()?.field === item.field"
+        [matTooltip]="FIELDS[item.field].shortcut"
+        matTooltipPosition="above"
+        (click)="toggle(item.field, $event)"
+      >
+        @if (item.symbol) {
+          <span
+            class="symbol"
+            aria-hidden="true"
+            >{{ item.symbol }}</span
+          >
+        } @else {
+          <mat-icon [fontIcon]="FIELDS[item.field].icon"></mat-icon>
+        }
+        <span class="label">{{ FIELDS[item.field].labelKey | translate }}</span>
+      </button>
+    }
+  </div>
+
+  <button
+    type="button"
+    class="action-btn more-btn"
+    data-test="add-task-bar-more-btn"
+    [class.isOpen]="panel.view()?.field === 'more'"
+    [attr.aria-expanded]="panel.view()?.field === 'more'"
+    [attr.aria-label]="T.G.MORE_ACTIONS | translate"
+    [matTooltip]="T.G.MORE_ACTIONS | translate"
+    matTooltipPosition="above"
+    (click)="toggle('more', $event)"
+  >
+    <mat-icon fontIcon="more_horiz"></mat-icon>
+  </button>
+</div>

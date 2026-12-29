@@ -1,0 +1,20 @@
+Plan your day, track your time and keep your data. Super Productivity is a to-do list, time tracker and daily planner for focused personal work.
+
+<b>Plan</b>
+Type "Call Anna @tomorrow 3pm" and the date is set. Organize tasks with projects, tags and subtasks, let them repeat, and drag them onto the day you want to do them.
+
+<b>Track</b>
+Start a task and its time is recorded. Look back at your week and export time sheets when you need them.
+
+<b>Focus</b>
+Switch on what helps you under Settings › App Features: a focus mode with Pomodoro, Flowtime and countdown timers, a schedule, Kanban and Eisenhower boards, or habits.
+
+<b>Connect</b>
+Bring in your tasks from Jira, GitHub, GitLab, OpenProject and more. See your calendar events next to your tasks.
+
+<b>Private</b>
+No account, no ads, no tracking. The app works offline, and your data stays on your device unless you turn on sync or an integration. Sync with WebDAV, Nextcloud, Dropbox or SuperSync, which you can host yourself. If you connect another service, its privacy policy applies.
+
+Free and open source. Also available for Linux, Windows, macOS, iOS and the browser.
+
+<a href="https://super-productivity.com/private-policy/">Privacy Policy</a>

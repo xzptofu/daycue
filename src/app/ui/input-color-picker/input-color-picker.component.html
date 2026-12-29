@@ -1,0 +1,41 @@
+@if (label()) {
+  <label class="color-label">{{ label() }}</label>
+}
+
+<button
+  #triggerOrigin="cdkOverlayOrigin"
+  cdkOverlayOrigin
+  type="button"
+  class="color-trigger"
+  [style.background-color]="value()"
+  (click)="toggle()"
+></button>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="triggerOrigin"
+  [cdkConnectedOverlayOpen]="isOpen()"
+  [cdkConnectedOverlayPositions]="panelPositions"
+  [cdkConnectedOverlayViewportMargin]="viewportMargin"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayHasBackdrop]="true"
+  cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+  (backdropClick)="isOpen.set(false)"
+  (detach)="isOpen.set(false)"
+>
+  <div class="color-panel">
+    <color-swatches
+      [value]="value()"
+      (colorSelect)="selectColor($event)"
+      (customClick)="openNativePicker()"
+    />
+  </div>
+</ng-template>
+
+<input
+  #nativeInput
+  type="color"
+  class="native-color-input"
+  [value]="value()"
+  (change)="onNativeChange($event)"
+/>

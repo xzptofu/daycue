@@ -1,0 +1,173 @@
+@use '../../../../../styles/_globals.scss' as *;
+
+:host {
+  --_btn-height: 32px;
+  --_gap: calc(var(--s) * 0.75);
+
+  display: block;
+  container-type: inline-size;
+}
+
+:host-context(.isTouchPrimary) {
+  --_btn-height: 36px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  padding: var(--s-quarter) var(--s-half) var(--s) calc(var(--s) * 1.25);
+
+  @container (min-width: #{$layout-xs}) {
+    padding-inline: var(--s2) var(--s);
+  }
+}
+
+.set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--_gap);
+  min-width: 0;
+}
+
+// One line of what fits next to the set values. The rest wraps out of sight and
+// is listed under "More" (see _updateHiddenFields).
+.unset {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  min-width: 0;
+  height: var(--_btn-height);
+  overflow: hidden;
+
+  .action-btn {
+    max-width: none;
+
+    &:first-child {
+      margin-inline-start: var(--_gap);
+    }
+  }
+}
+
+.action-btn,
+.clear-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--_btn-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-color-muted);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+
+  @include interactiveHighlight {
+    background: var(--state-hover);
+    color: var(--text-color-most-intense);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+}
+
+.action-btn {
+  gap: var(--s-half);
+  max-width: 100%;
+  padding-inline: var(--s);
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  line-height: 20px;
+
+  &.has-value {
+    padding-inline: calc(var(--s) * 1.25);
+    color: var(--text-color-most-intense);
+  }
+
+  &.deadline-chip {
+    color: var(--c-warn);
+  }
+
+  &.new-tag {
+    font-style: italic;
+
+    mat-icon {
+      color: var(--c-accent);
+    }
+  }
+
+  &.isCutOff {
+    visibility: hidden;
+  }
+
+  &.isOpen {
+    background: var(--state-focus);
+    color: var(--text-color-most-intense);
+  }
+}
+
+.chip {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  background: var(--input-bg);
+
+  .action-btn {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  &.isOpen {
+    background: color-mix(in srgb, var(--c-primary) 28%, transparent);
+
+    @include darkTheme() {
+      background: color-mix(in srgb, var(--c-primary) 45%, transparent);
+    }
+  }
+}
+
+.clear-btn {
+  justify-content: center;
+  width: var(--s3);
+  margin-inline-start: calc(-1 * var(--s));
+
+  // Too small to tap. The panel offers to clear the value instead.
+  @include touchPrimaryDevice {
+    display: none;
+  }
+}
+
+.label {
+  @include truncateText();
+  min-width: 0;
+}
+
+.symbol {
+  width: var(--s2);
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
+// Wide enough for an emoji as the icon of a project or tag
+mat-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: center;
+
+  &.isEmoji {
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  }
+}
+
+.more-btn mat-icon {
+  font-size: 20px;
+}

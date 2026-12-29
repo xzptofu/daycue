@@ -1,0 +1,107 @@
+@use '../../../../styles/_globals.scss' as *;
+
+:host {
+  display: block;
+}
+
+.mark-as-checked {
+  margin-top: var(--s-half);
+}
+
+/* Table styles */
+
+.table-wrapper {
+  padding: var(--s-half) 0;
+}
+
+.issue-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  tr:first-of-type {
+    td {
+      font-weight: 500;
+    }
+  }
+
+  // A value wraps within its column beside the field name; long-form values
+  // (description, full-width fields) take their own line below it.
+  td {
+    flex: 1 1 0;
+    min-width: 0;
+    vertical-align: top;
+
+    &.full-width,
+    &.markdown {
+      flex-basis: 100%;
+      width: 100%;
+    }
+  }
+
+  .markdown {
+    max-width: 600px;
+    width: 100%;
+  }
+
+  .description-row td {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+}
+
+.comment {
+  display: flex;
+  padding: var(--s) 0;
+  border-bottom: 1px solid var(--separator-color);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .author-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    margin-right: var(--s);
+    flex-shrink: 0;
+  }
+
+  .name-and-comment-content {
+    flex: 1;
+    min-width: 0;
+
+    .author-name {
+      font-weight: 500;
+      margin-right: var(--s);
+    }
+
+    .when {
+      color: var(--text-color-muted);
+      font-size: var(--font-size-sm);
+    }
+
+    .markdown {
+      margin-top: var(--s-half);
+
+      ::ng-deep p:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+// A quiet caption, like the panel's field names.
+.last-comment-headline {
+  margin: var(--s) 0 0;
+  font-size: var(--font-size-sm);
+  font-weight: normal;
+  color: var(--text-color-muted);
+}
+
+.load-comments-and-all-data {
+  margin-top: var(--s-half);
+}
+
+.write-a-comment {
+  margin-top: var(--s2);
+}

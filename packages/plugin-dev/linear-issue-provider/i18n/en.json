@@ -1,0 +1,20 @@
+{
+  "CFG": {
+    "API_KEY": "API Key",
+    "TEAM_ID": "Team (optional)",
+    "PROJECT_ID": "Project (optional)",
+    "HOW_TO_GET_TOKEN": "Get your API key",
+    "SKIP_BACKLOG_ON_AUTO_IMPORT": "Skip issues in Linear's Backlog status",
+    "ALL_TEAMS": "All teams",
+    "ALL_PROJECTS": "All projects"
+  },
+  "DISPLAY": {
+    "SUMMARY": "Summary",
+    "STATE": "Status",
+    "PRIORITY": "Priority",
+    "ASSIGNEE": "Assignee",
+    "LABELS": "Labels",
+    "DESCRIPTION": "Description"
+  },
+  "FORM_HELP": "<p>Configure Super Productivity to list and import your assigned Linear issues in the task creation panel. They will be listed as suggestions with a link to the issue and more information about it.</p>"
+}

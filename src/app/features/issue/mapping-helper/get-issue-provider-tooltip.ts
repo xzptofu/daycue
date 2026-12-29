@@ -1,0 +1,125 @@
+import { IssueProvider } from '../issue.model';
+import { getPluginOptionLabel } from './plugin-option-labels';
+
+const SECRET_KEY_PATTERNS = /token|secret|key|password|apikey|api_key/i;
+
+// iCal feed URLs frequently embed credentials in the path (e.g. Google
+// private feeds) or query string. Show only the hostname so tokens never
+// end up in tooltips, screenshots, or screenshares. Opaque-scheme URLs
+// (data:, blob:, javascript:, …) collapse to a generic label rather than
+// leaking their inline payload.
+export const sanitizeIcalUrlForDisplay = (url: string | undefined): string => {
+  if (!url) return 'iCal';
+  try {
+    // webcal:// is the canonical iCal subscription scheme but is non-special
+    // in URL Standard terms; normalize so URL parsing extracts the hostname.
+    // Anchor the trailing `//` so a malformed `webcal:javascript:...` doesn't
+    // get rewritten into the parser's special-scheme path.
+    const normalized = url.replace(/^webcals?:\/\//i, 'https://');
+    const u = new URL(normalized);
+    if (u.hostname) return u.hostname;
+    if (u.protocol === 'file:') {
+      const basename = u.pathname.split('/').filter(Boolean).pop();
+      return basename ? `file: ${basename}` : 'iCal';
+    }
+    return 'iCal';
+  } catch {
+    return 'iCal';
+  }
+};
+
+const _hasPluginConfig = (
+  issueProvider: IssueProvider,
+): issueProvider is IssueProvider & { pluginConfig: Record<string, unknown> } => {
+  return !!(issueProvider as { pluginConfig?: unknown }).pluginConfig;
+};
+
+const _getSafePluginConfigString = (
+  pluginConfig: Record<string, unknown>,
+): string | undefined => {
+  const safeEntries = Object.entries(pluginConfig).filter(
+    ([k]) => !SECRET_KEY_PATTERNS.test(k),
+  );
+  const entry = safeEntries.find(([, v]) => typeof v === 'string' && v.length > 0);
+  if (!entry) {
+    return undefined;
+  }
+  // A dropdown choice stores an opaque id; prefer the label the user picked.
+  return getPluginOptionLabel(pluginConfig, entry[0]) ?? (entry[1] as string);
+};
+
+export const getIssueProviderTooltip = (issueProvider: IssueProvider): string => {
+  if (_hasPluginConfig(issueProvider)) {
+    const cfgStr = _getSafePluginConfigString(issueProvider.pluginConfig);
+    return cfgStr || issueProvider.issueProviderKey;
+  }
+  const v = (() => {
+    switch (issueProvider.issueProviderKey) {
+      case 'JIRA':
+        return issueProvider.host;
+      case 'ICAL':
+        return (
+          issueProvider.name?.trim() || sanitizeIcalUrlForDisplay(issueProvider.icalUrl)
+        );
+      case 'PLAINSPACE':
+        return issueProvider.spaceId || undefined;
+      default:
+        return undefined;
+    }
+  })();
+  return v || issueProvider.issueProviderKey;
+};
+
+const getRepoInitials = (repo: string | null): string | undefined => {
+  if (!repo) {
+    return undefined;
+  }
+
+  const repoName = repo?.split('/')[1];
+  const repoNameParts = repoName?.split('-');
+
+  if (!repoNameParts) {
+    return repo.substring(0, 2).toUpperCase();
+  }
+
+  if (repoNameParts.length === 1) {
+    return repoNameParts[0].substring(0, 2).toUpperCase();
+  }
+  return repoNameParts
+    .map((part) => part[0])
+    .join('')
+    .substring(0, 2)
+    .toUpperCase();
+};
+
+export const getIssueProviderInitials = (
+  issueProvider: IssueProvider,
+): string | undefined | null => {
+  if (_hasPluginConfig(issueProvider)) {
+    const firstStr = _getSafePluginConfigString(issueProvider.pluginConfig);
+    return firstStr?.includes('/')
+      ? getRepoInitials(firstStr)
+      : firstStr?.substring(0, 2)?.toUpperCase();
+  }
+  switch (issueProvider.issueProviderKey) {
+    case 'JIRA':
+      return issueProvider.host
+        ?.replace('https://', '')
+        ?.replace('http://', '')
+        ?.substring(0, 2)
+        ?.toUpperCase();
+    case 'ICAL': {
+      const name = issueProvider.name?.trim();
+      if (name) return name.substring(0, 2).toUpperCase();
+      if (issueProvider.icalUrl?.includes('google')) return 'G';
+      if (issueProvider.icalUrl?.includes('office365')) return 'MS';
+      // Route through the sanitizer so credentials embedded in user/path/query
+      // can never bleed into the chip badge (always-visible, no hover).
+      return sanitizeIcalUrlForDisplay(issueProvider.icalUrl)
+        .substring(0, 2)
+        .toUpperCase();
+    }
+    case 'PLAINSPACE':
+      return issueProvider.spaceId?.substring(0, 2)?.toUpperCase() || 'PS';
+  }
+};

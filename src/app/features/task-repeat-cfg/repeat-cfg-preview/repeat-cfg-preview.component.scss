@@ -1,0 +1,91 @@
+@use '../../../../styles/_globals.scss' as *;
+
+// These rows sit in a task list, so they follow the same row contract as the
+// other "draws its own box" rows (planner, board, issue-panel items): the box
+// comes from --task-border, the separating edge from --task-row-edge. Hardcoding
+// a border made them read as cards floating in a flat, hairline-separated list.
+:host {
+  display: block;
+  margin-bottom: var(--task-list-row-gap);
+}
+
+// Box and separating edge sit on the same element on purpose: in the boxed
+// (classic) theme --task-row-edge IS --task-border, so splitting them across
+// :host and this div would draw the top edge twice.
+:host > div {
+  display: flex;
+  align-items: center;
+  padding-top: var(--task-inner-padding-top-bottom);
+  padding-bottom: var(--task-inner-padding-top-bottom);
+  border: var(--task-border);
+  border-top: var(--task-row-edge);
+  border-radius: var(--task-border-radius);
+  background: var(--task-c-bg);
+  cursor: pointer;
+  min-height: var(--task-first-line-min-height);
+
+  &:hover {
+    border-color: var(--c-primary);
+  }
+
+  // Same leading slot as the task rows' done-toggle (--task-icon-size, centered),
+  // so the titles of both row types start on the same vertical line.
+  > mat-icon {
+    flex: 0 0 var(--task-icon-size);
+    width: var(--task-icon-size);
+    margin-left: var(--s);
+    margin-right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.8;
+  }
+}
+
+.wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  @include truncateText();
+}
+
+// Same second line as on task rows, where the rule is one of the tag chips.
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-quarter) var(--s);
+  margin-top: var(--s-quarter);
+}
+
+.rule {
+  font-size: 12px;
+  line-height: 1.15;
+  color: var(--text-color-muted);
+}
+
+// Where task rows show their planned day.
+.date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 40px;
+  margin: 0 var(--s-half);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+
+  mat-icon {
+    opacity: 0.8;
+  }
+}
+
+:host:last-of-type > div {
+  border-bottom: var(--task-row-edge);
+}
+
+:host.isPaused > div {
+  opacity: 0.5;
+}

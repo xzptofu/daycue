@@ -1,0 +1,25 @@
+.by-tag {
+  margin-top: var(--s3);
+  text-align: center;
+}
+
+.caption {
+  margin: 0 0 var(--s-half);
+  font-size: var(--font-size-sm);
+  color: var(--text-color-muted);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s) var(--s3);
+  margin: 0;
+}
+
+.tag-time {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-half);
+  font-size: var(--font-size-sm);
+}

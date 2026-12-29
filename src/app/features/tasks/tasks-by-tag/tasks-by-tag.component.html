@@ -1,0 +1,17 @@
+@let tagsWithTimeSpent = tagsWithTimeSpent$ | async;
+@if (tagsWithTimeSpent?.length) {
+  <div class="by-tag">
+    <p class="caption">{{ T.PDS.TIME_SPENT_TODAY_BY_TAG | translate }}</p>
+    <div class="tags">
+      @for (tagWithTimeSpent of tagsWithTimeSpent; track tagWithTimeSpent.id) {
+        <span class="tag-time">
+          <tag
+            style="pointer-events: none"
+            [tag]="tagWithTimeSpent.tag"
+          ></tag>
+          {{ tagWithTimeSpent.timeSpentToday | msToString }}
+        </span>
+      }
+    </div>
+  </div>
+}
