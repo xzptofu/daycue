@@ -1,0 +1,10 @@
+{
+  "scripts": [
+    {
+      "name": "Setup",
+      "command": "npm ci && node node_modules/electron/install.js",
+      "runOnWorktreeCreate": true,
+      "async": false
+    }
+  ]
+}
