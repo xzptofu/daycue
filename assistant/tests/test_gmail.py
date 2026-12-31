@@ -184,3 +184,28 @@ class GmailTests(unittest.TestCase):
         item = message('test')
         item['payload']['parts']=[mime('text/html','<style>no</style><p>你好</p><script>ignore</script>')]
         self.assertEqual(parse_message(item)['body'],'你好')
+
+
+class EmptyInboxTests(unittest.TestCase):
+    def test_empty_inbox_partial_response(self):
+        with tempfile.TemporaryDirectory() as folder:
+            gmail = Gmail(Path(folder)/'gmail.json', CALLBACK)
+            desk = Desk({}, ':memory:', gmail=gmail)
+            self.addCleanup(desk.db.close)
+            gmail.data['accounts']['test'] = dict(email='test@example.org',enabled=True,
+                                                  access='fixture',expires=time.time()+3600)
+            def serve(req, timeout):
+                fields = parse_qs(urlsplit(req.full_url).query)['fields'][0].split(',')
+                response = Mock()
+                response.read.return_value = (b'{"resultSizeEstimate":0}'
+                                              if 'resultSizeEstimate' in fields else b'')
+                return unittest.mock.MagicMock(__enter__=Mock(return_value=response))
+            with patch('mailstep.gmail.urllib.request.build_opener') as opener:
+                opener.return_value.open.side_effect = serve
+                desk.refresh()
+                self.assertNotIn('warning',gmail.status['test'])
+                self.assertIn('synced',gmail.status['test'])
+                self.assertEqual(desk.snapshot()['mails'],[])
+                opener.return_value.open.side_effect = TimeoutError()
+                desk.refresh()
+                self.assertEqual(gmail.status['test']['warning'],'googleFailed')

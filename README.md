@@ -1,4 +1,4 @@
-# Daycue 日序 · v0.6.0
+# Daycue 日序 · v0.6.1
 
 Daycue 是基于 Super Productivity 的独立桌面版。启动后仍然在原生「今天」里计划任务和计时。AI 助手默认关闭。
 
@@ -46,7 +46,7 @@ Daycue 是基于 Super Productivity 的独立桌面版。启动后仍然在原�
 
 构建后可运行 `node scripts/daycue-smoke.cjs`。测试脚本会打开打包好的桌面应用，用独立配置和虚构数据检查审批、重新加载与计时，不需要真实账号。
 
-上游基线为 Super Productivity 20.4.0，提交 `af13577`。仓库保留上游版本用于内部数据和插件兼容判断，Mac 应用版本为 0.6.0。构建环境为 Apple Silicon、Node 24、Python 3.13。安装 Xcode Command Line Tools 后，在项目根目录运行以下命令。
+上游基线为 Super Productivity 20.4.0，提交 `af13577`。仓库保留上游版本用于内部数据和插件兼容判断，Mac 应用版本为 0.6.1。构建环境为 Apple Silicon、Node 24、Python 3.13。安装 Xcode Command Line Tools 后，在项目根目录运行以下命令。
 
 ```sh
 npm ci

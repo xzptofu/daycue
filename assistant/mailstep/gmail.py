@@ -279,8 +279,9 @@ class Gmail:
     def message_ids(self, uid, today):
         start = int(datetime.combine(today, datetime.min.time()).timestamp())
         end = int(datetime.combine(today+timedelta(days=1), datetime.min.time()).timestamp())
+        # Request a scalar too: an empty day can otherwise have a zero-byte JSON body.
         params = dict(labelIds='INBOX', q=f'after:{start-1} before:{end}', maxResults=100,
-                      fields='messages(id),nextPageToken')
+                      fields='messages(id),nextPageToken,resultSizeEstimate')
         seen = set()
         while True:
             page = self.get(uid, 'messages', **params)

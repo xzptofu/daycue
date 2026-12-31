@@ -23,7 +23,7 @@ extraResources:
 extraMetadata:
   name: daycue
   productName: Daycue
-  version: 0.6.0
+  version: 0.6.1
   description: Personal tasks and time tracking with an optional inbox assistant
 mac:
   category: public.app-category.productivity
