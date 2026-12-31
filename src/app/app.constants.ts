@@ -72,6 +72,11 @@ export const DRAG_DELAY_FOR_TOUCH = 500;
 // query params (utm, version, locale): they would turn a help link into telemetry.
 export const DOCS_URL = 'https://super-productivity.com/docs/';
 
+// Feedback about this app belongs here. The Super Productivity project does not
+// maintain Daycue.
+export const DAYCUE_REPO_URL = 'https://github.com/xzptofu/daycue';
+export const FEEDBACK_URL = `${DAYCUE_REPO_URL}/issues/new/choose`;
+
 // Maximum wall-clock gap credited on iOS resume when the WebView was suspended
 // in the background. Larger gaps are capped to this value so an overnight
 // charge can't silently add 8 h to the active task.

@@ -8,6 +8,12 @@ import {
 import { getErrorTxt } from '../../util/get-error-text';
 
 describe('global-error-handler.util', () => {
+  it('should send reports to the Daycue repository', () => {
+    const newIssue = /^https:\/\/github\.com\/xzptofu\/daycue\/issues\/new\?/;
+    expect(getGithubErrorUrl('Test')).toMatch(newIssue);
+    expect(getGithubBugReportUrl()).toMatch(newIssue);
+  });
+
   describe('getGithubErrorUrl', () => {
     it('should include error title in URL', () => {
       const url = getGithubErrorUrl('Test error message');

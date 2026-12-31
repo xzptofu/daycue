@@ -1,7 +1,7 @@
 # Security Policy
 
-I am a web developer with a frontend focus and no security expert. I tried to follow the best practices as much as possible and I update electron often, but I can offer no guarantees. Any help with this subject by more dedicated experts would be very much appreciated!
+Please report security problems privately with [this form](https://github.com/xzptofu/daycue/security/advisories/new). Don't open a public issue.
 
-## Reporting a Vulnerability
+Include your Daycue version and the steps to reproduce the problem. Leave out sign-in tokens and email content.
 
-Please report any vulnerabilities using the [form here on github](https://github.com/super-productivity/super-productivity/security/advisories/new).
+If the problem is in Super Productivity itself, please also follow [its security policy](https://github.com/super-productivity/super-productivity/security/policy).

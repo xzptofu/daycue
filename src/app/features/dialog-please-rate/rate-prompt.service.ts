@@ -71,6 +71,10 @@ export class RatePromptService {
     }
     this._appStarts = appStarts;
 
+    // The prompt rates Super Productivity and mails its maintainer, who cannot
+    // help with Daycue.
+    if (typeof window.ea?.daycue === 'function') return;
+
     const state = loadRateDialogState();
     if (!shouldShowRateDialog(state, appStarts, getMsSinceLastCriticalError())) {
       return;

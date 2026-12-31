@@ -8,8 +8,8 @@ body:
     id: environment-version
     attributes:
       label: Version Used
-      description: Version number and package type (e.g., exe, snap, deb, installer).
-      placeholder: "e.g. 'v7.12.0 snap' or 'v2.2.1 firefox'"
+      description: The Daycue version and your macOS version.
+      placeholder: 'e.g. Daycue 0.6.2, macOS 26'
     validations:
       required: true
 
@@ -42,7 +42,7 @@ body:
     id: console-output
     attributes:
       label: Console Output
-      description: Is there any output if you press `Ctrl+Shift+i` (or `Cmd+Alt+i` on Mac) and check the 'Console' tab? If so, please paste it here.
+      description: Is there any output if you press `Ctrl+Shift+i` (or `Cmd+Alt+i` on Mac) and check the 'Console' tab? If so, please paste it here. Remove private details such as email text and addresses first.
       placeholder: 'Paste any relevant console logs here...'
       render: shell # Use 'shell' or 'log' for better formatting of code/logs
     validations:

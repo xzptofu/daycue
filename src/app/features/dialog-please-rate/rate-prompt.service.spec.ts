@@ -99,6 +99,20 @@ describe('RatePromptService', () => {
     });
   });
 
+  it('never prompts in Daycue', fakeAsync(() => {
+    const original = window.ea;
+    (window as { ea: unknown }).ea = { daycue: () => undefined };
+    try {
+      setEligible();
+      service.init();
+      setProgress(9);
+      tick(WIN_DELAY);
+      expect(bannerService.open).not.toHaveBeenCalled();
+    } finally {
+      (window as { ea: unknown }).ea = original;
+    }
+  }));
+
   describe('arming + win timing', () => {
     it('arms but does NOT prompt on startup — it waits for a productive win', fakeAsync(() => {
       setEligible();

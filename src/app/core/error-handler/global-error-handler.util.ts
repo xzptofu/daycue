@@ -1,4 +1,8 @@
-import { HANDLED_ERROR_PROP_STR, IS_ELECTRON } from '../../app.constants';
+import {
+  DAYCUE_REPO_URL,
+  HANDLED_ERROR_PROP_STR,
+  IS_ELECTRON,
+} from '../../app.constants';
 import { getBeforeLastErrorActionLog } from '../../util/action-logger';
 import { download, downloadLogs } from '../../util/download';
 import { privacyExport } from '../../imex/file-imex/privacy-export';
@@ -193,8 +197,7 @@ export const createErrorAlert = (
 
     const btnPrivacyExport = document.createElement('BUTTON');
     btnPrivacyExport.innerText = 'PE';
-    btnPrivacyExport.title =
-      'Export anonymized data (to send to contact@super-productivity.com for debugging)';
+    btnPrivacyExport.title = 'Export anonymized data (for debugging)';
     btnPrivacyExport.addEventListener('click', async () => {
       // Type assertion needed for privacy export function
       try {
@@ -265,8 +268,7 @@ export const isHandledError = (err: unknown): boolean => {
   );
 };
 
-const GITHUB_NEW_ISSUE_URL =
-  'https://github.com/super-productivity/super-productivity/issues/new';
+const GITHUB_NEW_ISSUE_URL = `${DAYCUE_REPO_URL}/issues/new`;
 
 const getGithubEnvironmentVersion = (): string =>
   `SP${getAppVersionStr()} (${IS_ELECTRON ? 'Electron' : 'Browser'})`;

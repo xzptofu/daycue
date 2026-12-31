@@ -37,7 +37,7 @@ import {
 import { GlobalConfigService } from '../../features/config/global-config.service';
 import { AppFeaturesConfig } from '../../features/config/global-config.model';
 import { SnackService } from '../../core/snack/snack.service';
-import { DOCS_URL, IS_DONATION_UI_RESTRICTED } from '../../app.constants';
+import { DOCS_URL, FEEDBACK_URL, IS_DONATION_UI_RESTRICTED } from '../../app.constants';
 import { getGithubBugReportUrl } from '../../core/error-handler/global-error-handler.util';
 import { DIALOG_AUTO_FOCUS_TYPING } from '../../util/dialog-auto-focus';
 import { openBuildPluginDialog } from '../../plugins/ui/dialog-build-plugin/open-build-plugin-dialog';
@@ -313,7 +313,7 @@ export class MagicNavConfigService {
             id: 'help-feedback',
             label: T.MH.HM.SEND_FEEDBACK,
             icon: 'feedback',
-            href: 'https://github.com/super-productivity/super-productivity/discussions',
+            href: FEEDBACK_URL,
           },
           // CONTRIBUTING.md links to GitHub Sponsors, so this link follows the
           // same store rules as the donate page above.
