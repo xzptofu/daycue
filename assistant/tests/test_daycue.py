@@ -2,7 +2,7 @@ import tempfile
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
-from tests.test_gmail import FakeGoogle, CLIENT
+from tests.test_gmail import FakeGoogle, CLIENT, KEY
 from worker import Assistant
 
 
@@ -10,7 +10,7 @@ class DaycueTests(TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.a = Assistant(Path(temp.name))
+        self.a = Assistant(Path(temp.name), KEY)
         self.addCleanup(self.a.desk.db.close)
         self.google = FakeGoogle()
         fake = patch('mailstep.gmail.google', side_effect=self.google)

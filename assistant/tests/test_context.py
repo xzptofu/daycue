@@ -11,7 +11,7 @@ from unittest.mock import patch
 from mailstep.context import WorkContext, preview, MAX_TEXT
 from mailstep.providers import change
 from mailstep.services import Problem
-from tests.test_gmail import CLIENT, FakeGoogle, message
+from tests.test_gmail import CLIENT, KEY, FakeGoogle, message
 from worker import Assistant
 
 
@@ -28,7 +28,7 @@ class ContextTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
-        self.app = Assistant(self.root)
+        self.app = Assistant(self.root, KEY)
         self.d = self.app.desk
         self.addCleanup(self.d.db.close)
         self.google = FakeGoogle()

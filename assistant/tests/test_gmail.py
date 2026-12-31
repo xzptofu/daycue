@@ -13,9 +13,11 @@ from mailstep.desk import Desk
 from mailstep.gmail import Gmail, SCOPE, TOKEN, REVOKE, API, parse_message, gmail_key, allowed_sender
 from mailstep.providers import configure
 from mailstep.services import Problem, local
+from mailstep.vault import Vault
 
 CLIENT = {'installed': {'client_id':'demo.apps.googleusercontent.com', 'client_secret':'fixture-client'}}
 CALLBACK = 'http://127.0.0.1:8765/'
+KEY = b'k' * 32
 
 
 def mime(kind, text, **fields):
@@ -67,7 +69,7 @@ class GmailTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
-        self.gmail = Gmail(self.folder/'gmail.json', CALLBACK)
+        self.gmail = Gmail(self.folder/'gmail.json', CALLBACK, Vault(KEY))
         self.gmail.install(CLIENT)
         self.fake = FakeGoogle()
         endpoint = patch('mailstep.gmail.google',side_effect=self.fake)
@@ -108,7 +110,7 @@ class GmailTests(unittest.TestCase):
         self.assertNotIn('fixture-',json.dumps(self.desk.snapshot()))
         if os.name=='posix':
             self.assertEqual(self.gmail.path.stat().st_mode & 0o777,0o600)
-        self.assertEqual(Gmail(self.gmail.path,CALLBACK).public(),self.gmail.public())
+        self.assertEqual(Gmail(self.gmail.path,CALLBACK,Vault(KEY)).public(),self.gmail.public())
 
     def test_denial_and_mismatched_account(self):
         query = self.begin()
@@ -189,7 +191,7 @@ class GmailTests(unittest.TestCase):
 class EmptyInboxTests(unittest.TestCase):
     def test_empty_inbox_partial_response(self):
         with tempfile.TemporaryDirectory() as folder:
-            gmail = Gmail(Path(folder)/'gmail.json', CALLBACK)
+            gmail = Gmail(Path(folder)/'gmail.json', CALLBACK, Vault(KEY))
             desk = Desk({}, ':memory:', gmail=gmail)
             self.addCleanup(desk.db.close)
             gmail.data['accounts']['test'] = dict(email='test@example.org',enabled=True,

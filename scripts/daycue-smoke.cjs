@@ -1,7 +1,7 @@
-// Run after scripts/daycue-mac.sh. Uses an isolated profile and no network account.
+// Run after scripts/daycue-mac.sh. Uses an isolated profile and Keychain, and no network account.
 const { _electron } = require('playwright');
 const assert = require('node:assert/strict');
-const { mkdtempSync } = require('node:fs');
+const { mkdirSync, mkdtempSync, readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { execFileSync } = require('node:child_process');
 
@@ -11,6 +11,21 @@ const executablePath = resolve(
   root,
   '.tmp/daycue-mac/mac-arm64/Daycue.app/Contents/MacOS/Daycue',
 );
+// macOS resolves the login Keychain from HOME, so the real one is never touched.
+const home = resolve(profile, 'home');
+const env = { ...process.env, HOME: home };
+for (const dir of ['Keychains', 'Preferences']) {
+  mkdirSync(resolve(home, 'Library', dir), { recursive: true });
+}
+for (const args of [
+  ['create-keychain', '-p', '', 'login.keychain'],
+  ['default-keychain', '-s', 'login.keychain'],
+  ['unlock-keychain', '-p', '', 'login.keychain'],
+  ['set-keychain-settings', 'login.keychain'],
+]) {
+  execFileSync('security', args, { env });
+}
+// Seeds the plain sign-in files that 0.6.1 wrote, so each run also covers the upgrade.
 execFileSync(
   'python3',
   [
@@ -30,7 +45,8 @@ for i,(sender,subject,body,*etc) in enumerate(MESSAGES['zh-CN']['mails']):
     d.import_mail(key,datetime.now().replace(hour=15-i,minute=i+10).isoformat(),
                   dict(sender=sender,subject=subject,body=body))
 from mailstep.chatgpt import private_save, DIRECT
-from mailstep.pipeline import QueuedDesk; from mailstep.gmail import Gmail
+from mailstep.pipeline import QueuedDesk
+from types import SimpleNamespace
 import json
 private_save(root/'gmail.json',dict(client={'client_id':'example'},accounts={
     'test':dict(email='studio@example.org',enabled=False),
@@ -39,7 +55,7 @@ private_save(root/'chatgpt.json',dict(host='example',accounts={'demo':dict(label
 d.db.execute("UPDATE mail SET source=CASE WHEN rowid%2=0 THEN 'test' ELSE 'other' END")
 d.db.execute("INSERT INTO preferences VALUES('ai',?)",(json.dumps(dict(provider='chatgpt',uid='demo',model='gpt-6.1-terra',mailboxes=['test','other'])),))
 d.db.close()
-d=QueuedDesk({},root/'inbox.sqlite',gmail=Gmail(root/'gmail.json',''))
+d=QueuedDesk({},root/'inbox.sqlite',gmail=SimpleNamespace())
 for n in range(3):
     d.db.execute('INSERT INTO calls VALUES(?,?,?,?,?,?,?)',(datetime.now().isoformat(),'gpt-6.1-terra','low',960,'',321,97))
 d.db.close()
@@ -49,11 +65,40 @@ d.db.close()
   { cwd: resolve(root, 'assistant') },
 );
 
-async function run() {
-  const app = await _electron.launch({
+const launch = () =>
+  _electron.launch({
     executablePath,
+    env,
     args: ['--user-data-dir=' + profile, '--disable-tray', '--lang=zh-CN'],
   });
+
+// Sign-ins must be sealed on disk and still open after a restart.
+async function checkSignIns() {
+  const read = (name) => readFileSync(resolve(profile, 'Assistant', name), 'utf8');
+  for (const name of ['gmail.json', 'chatgpt.json']) {
+    assert.deepEqual(Object.keys(JSON.parse(read(name))), ['sealed']);
+  }
+  const app = await launch();
+  try {
+    const w = await app.firstWindow();
+    await w.locator('a[href*="daycue"]').first().waitFor();
+    const reply = await w.evaluate(() =>
+      window.ea.daycue({ action: 'snapshot', source: 'native' }),
+    );
+    assert.equal(reply.error, undefined);
+    assert.deepEqual(
+      reply.value.accounts.map((a) => a.signed),
+      [true],
+    );
+    assert.equal(reply.value.boxes.length, 2);
+    assert.ok(!JSON.stringify(reply).includes('fixture'));
+  } finally {
+    await app.close();
+  }
+}
+
+async function run() {
+  const app = await launch();
   try {
     const w = await app.firstWindow();
     w.setDefaultTimeout(10000);
@@ -188,10 +233,11 @@ with zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED) as z:
     await click('.page-settings a[href*="daycue"]');
     await w.locator('daycue-page .power').waitFor();
     await click('button.power');
-    console.log('PASS', profile);
   } finally {
     await app.close();
   }
+  await checkSignIns();
+  console.log('PASS', profile);
 }
 run().catch((err) => {
   console.error(err);

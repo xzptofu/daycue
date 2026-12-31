@@ -9,7 +9,7 @@ from unittest.mock import patch
 from worker import Assistant
 from mailstep.services import Problem
 from mailstep.chatgpt import stream_text
-from tests.test_gmail import FakeGoogle, CLIENT, message
+from tests.test_gmail import FakeGoogle, CLIENT, KEY, message
 
 
 class PipelineTests(TestCase):
@@ -17,7 +17,7 @@ class PipelineTests(TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        self.a = Assistant(self.root)
+        self.a = Assistant(self.root, KEY)
         self.d = self.a.desk
         self.addCleanup(self.d.db.close)
         self.g = FakeGoogle()
@@ -120,7 +120,7 @@ class PipelineTests(TestCase):
     def test_restart_recovery(self):
         self.d.refresh()
         self.d.db.execute("UPDATE jobs SET status='running'")
-        other=Assistant(self.root)
+        other=Assistant(self.root, KEY)
         self.addCleanup(other.desk.db.close)
         self.assertEqual(other.snapshot()['mails'][0]['job']['error'],'interrupted')
 
@@ -133,7 +133,7 @@ class PipelineTests(TestCase):
     def test_effective_settings_persist(self):
         self.d.settings(dict(minutes=12,automatic=False))
         self.d.pause('manualPause')
-        other=Assistant(self.root)
+        other=Assistant(self.root, KEY)
         self.addCleanup(other.desk.db.close)
         stats=other.snapshot()['pipeline']
         self.assertEqual(stats['minutes'],12)

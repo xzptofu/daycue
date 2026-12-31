@@ -176,20 +176,17 @@ def permitted(session):
 
 
 class ChatGPT:
-    def __init__(self, path, callback):
-        self.path, self.callback = path, callback
+    def __init__(self, path, callback, vault):
+        self.path, self.callback, self.vault = path, callback, vault
         self.lock = threading.RLock()
         self.attempt = None
         self.models = {}
         self.levels = {}
         self.usage = threading.local()
-        if path.exists():
-            if os.name == 'posix' and path.stat().st_mode & 0o077:
-                raise PermissionError('Restrict .data/chatgpt.json to its owner (chmod 600).')
-            self.data = json.loads(path.read_text(encoding='utf-8'))
-        else:
+        self.data = vault.load(path)
+        if self.data is None:
             self.data = dict(host=uuid.uuid4().urn, accounts={}, welcomed=False)
-            private_save(path, self.data)
+            vault.save(path, self.data)
 
     @property
     def accounts(self):
@@ -197,7 +194,7 @@ class ChatGPT:
 
     def commit(self, accounts, **kwargs):
         updated = dict(self.data, accounts=accounts, **kwargs)
-        private_save(self.path, updated)
+        self.vault.save(self.path, updated)
         self.data = updated
 
     def public(self):

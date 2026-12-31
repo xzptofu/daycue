@@ -34,7 +34,7 @@ Daycue 基于开源待办应用 [Super Productivity](https://github.com/super-pr
 - 对 Gmail 只有读取权限
 - 只有你选中的邮箱会发给 ChatGPT
 - 摘要存在你的 Mac 上，Daycue 没有服务器
-- 登录凭据存在本机文件里，还没有放进系统钥匙串
+- 登录凭据加密保存在你的 Mac 上，由系统钥匙串保护
 
 ## 试用
 

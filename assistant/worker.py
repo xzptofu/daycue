@@ -1,4 +1,5 @@
 """Private JSON-lines companion for the Daycue Electron main process."""
+import base64
 import json
 import os
 import re
@@ -19,6 +20,7 @@ from mailstep.gmail import Gmail
 from mailstep.i18n import DEFAULT, LANGUAGES, MESSAGES
 from mailstep.providers import configure
 from mailstep.services import Problem
+from mailstep.vault import Vault
 
 
 class Callback(BaseHTTPRequestHandler):
@@ -65,14 +67,15 @@ class Callback(BaseHTTPRequestHandler):
 
 
 class Assistant:
-    def __init__(self, folder):
+    def __init__(self, folder, key):
         self.folder = folder
-        self.gmail = Gmail(folder/'gmail.json','')
-        self.chat = ChatGPT(folder/'chatgpt.json','')
+        vault = Vault(key)
+        self.gmail = Gmail(folder/'gmail.json','',vault)
+        self.chat = ChatGPT(folder/'chatgpt.json','',vault)
         self.desk = QueuedDesk({},folder/'inbox.sqlite',chat=self.chat,gmail=self.gmail)
         self.desk.db.execute('CREATE TABLE IF NOT EXISTS decisions(id TEXT PRIMARY KEY, state TEXT, stamp TEXT)')
         self.desk.context = WorkContext(folder/'personal-context.json')
-        self.event = None
+        self.event = dict(key='loginExpired',seq=secrets.token_hex(8)) if vault.lost else None
         self.server = None
         self.last_refresh = 0
 
@@ -208,7 +211,8 @@ def main():
     os.umask(0o077)
     folder = Path(sys.argv[1])
     folder.mkdir(parents=True,exist_ok=True,mode=0o700)
-    service = Assistant(folder)
+    # Electron sends the key first. Arguments and the environment are readable by other processes.
+    service = Assistant(folder,base64.b64decode(json.loads(sys.stdin.readline())['key']))
     service.start()
     for line in sys.stdin:
         req = {}

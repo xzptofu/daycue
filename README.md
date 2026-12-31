@@ -34,7 +34,7 @@ Daycue is built on [Super Productivity](https://github.com/super-productivity/su
 - Read-only access to Gmail
 - Only the inboxes you choose are sent to ChatGPT
 - Summaries are stored on your Mac, and there's no Daycue server
-- Sign-in tokens are stored in a local file, not in Keychain yet
+- Sign-in tokens are encrypted on your Mac, with the key protected by Keychain
 
 ## Try it
 

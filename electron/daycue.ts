@@ -4,6 +4,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
+import { openCredentialKey } from './daycue-key';
 import { IPC } from './shared-with-frontend/ipc-events.const';
 
 interface Reply {
@@ -39,6 +40,7 @@ const ACTIONS = new Set([
 
 let child: ChildProcessWithoutNullStreams | undefined;
 let serial = 0;
+let credentialKey: Promise<string> | undefined;
 const pending = new Map<number, (reply: Reply) => void>();
 
 const stopWorker = (): void => {
@@ -49,9 +51,11 @@ const stopWorker = (): void => {
   for (const [id, resolve] of pending) resolve({ serial: id, error: 'unavailable' });
 };
 
-const startWorker = (): ChildProcessWithoutNullStreams => {
+const dataFolder = (): string => join(app.getPath('userData'), 'Assistant');
+
+const startWorker = (key: string): ChildProcessWithoutNullStreams => {
   const executable = join(process.resourcesPath, 'assistant', 'daycue-assistant');
-  const data = join(app.getPath('userData'), 'Assistant');
+  const data = dataFolder();
   const processRef = app.isPackaged
     ? spawn(executable, [data])
     : spawn(process.env.DAYCUE_PYTHON || 'python3', [
@@ -74,12 +78,21 @@ const startWorker = (): ChildProcessWithoutNullStreams => {
       finish();
     }
   });
+  processRef.stdin.write(JSON.stringify({ key }) + '\n');
   return processRef;
 };
 
-const request = (payload: Record<string, unknown>): Promise<Reply> => {
-  const worker = child || startWorker();
+const request = async (payload: Record<string, unknown>): Promise<Reply> => {
   const id = ++serial;
+  let key: string;
+  try {
+    // Asked once per launch: the page polls, and a denied prompt must not return
+    // every few seconds.
+    key = await (credentialKey ??= openCredentialKey(dataFolder()));
+  } catch {
+    return { serial: id, error: 'keychainError' };
+  }
+  const worker = child || startWorker(key);
   return new Promise((resolve) => {
     const timeout = setTimeout(() => {
       pending.delete(id);

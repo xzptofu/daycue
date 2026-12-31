@@ -17,7 +17,6 @@ from html import unescape
 from pathlib import Path
 from urllib.parse import urlencode
 
-from .chatgpt import private_save
 from .i18n import DEFAULT, tr
 from .services import NoRedirect, Plain, Problem, clean
 
@@ -134,20 +133,16 @@ def allowed_sender(sender, blocked):
 
 
 class Gmail:
-    def __init__(self, path, callback):
-        self.path, self.callback = path, callback
+    def __init__(self, path, callback, vault):
+        self.path, self.callback, self.vault = path, callback, vault
         self.lock = threading.RLock()
         self.pending = None
         self.status = {}
-        self.data = {'accounts': {}}
-        if path.exists():
-            if sys.platform != 'win32' and path.stat().st_mode & 0o077:
-                raise PermissionError('chmod 600 .data/gmail.json')
-            self.data = json.loads(path.read_text(encoding='utf-8'))
+        self.data = vault.load(path) or {'accounts': {}}
 
     def save(self, **fields):
         updated = dict(self.data, **fields)
-        private_save(self.path, updated)
+        self.vault.save(self.path, updated)
         self.data = updated
 
     def put(self, uid, account):

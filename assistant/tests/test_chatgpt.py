@@ -15,6 +15,9 @@ from mailstep.chatgpt import ChatGPT, DIRECT, DYNAMIC, ISSUER, RESOURCE, stream_
 from mailstep.desk import Desk
 from mailstep.providers import configure
 from mailstep.services import Problem
+from mailstep.vault import Vault
+
+KEY = b'k' * 32
 
 
 class MockOpenAI:
@@ -65,7 +68,7 @@ class PlanTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / 'test.json'
         self.callback = 'http://127.0.0.1:8765/auth/callback'
-        self.client = ChatGPT(self.path, self.callback)
+        self.client = ChatGPT(self.path, self.callback, Vault(KEY))
         self.backend = MockOpenAI()
         mock = patch('mailstep.chatgpt.fetch', side_effect=self.backend)
         self.calls = mock.start()
@@ -137,7 +140,7 @@ class PlanTests(unittest.TestCase):
         self.client.authorize(uid)
         self.client.authorize(uid)
         self.assertEqual(self.backend.refreshes, 1)
-        saved = ChatGPT(self.path, self.callback)
+        saved = ChatGPT(self.path, self.callback, Vault(KEY))
         self.assertEqual(saved.accounts[uid]['refresh_token'], 'rotated')
         self.assertNotIn('mock-secret', json.dumps(self.desk.snapshot()))
         self.client.logout(uid)
@@ -205,7 +208,7 @@ class EffortTests(unittest.TestCase):
         from mailstep.providers import options
         from types import SimpleNamespace
         with tempfile.TemporaryDirectory() as base:
-            client=ChatGPT(Path(base)/'test.json','http://127.0.0.1/')
+            client=ChatGPT(Path(base)/'test.json','http://127.0.0.1/',Vault(KEY))
             with patch.object(client,'authorize',return_value='fixture'),patch('mailstep.chatgpt.fetch') as fetch:
                 fetch.return_value={'models':[dict(slug='test',visibility='list',supported_reasoning_levels=[{'effort':'low'},{'effort':'high'}],default_reasoning_level='low')]}
                 self.assertEqual(client.catalog('u')[0]['efforts'],['low','high'])
