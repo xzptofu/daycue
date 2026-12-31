@@ -66,6 +66,13 @@
         }
       </mat-autocomplete>
 
+      <a
+        mat-button
+        routerLink="/daycue"
+        [queryParams]="{ tab: 'settings' }"
+        ><mat-icon>mark_email_unread</mat-icon>{{ 'DAYCUE.assistant' | translate }}</a
+      >
+
       <mat-tab-group
         class="settings-tabs"
         tabHeaderWheelScroll

@@ -39,6 +39,15 @@ export const APP_ROUTES: Routes = [
     loadChildren: () =>
       import('./routes/context.routes').then((m) => m.PROJECT_CHILD_ROUTES),
   },
+  {
+    path: 'daycue',
+    loadComponent: () =>
+      import('./features/daycue/daycue-page.component').then(
+        (m) => m.DaycuePageComponent,
+      ),
+    data: { page: 'daycue' },
+    canActivate: [FocusOverlayOpenGuard],
+  },
   // Standalone pages — all import from same barrel so they share one chunk
   {
     path: 'config',

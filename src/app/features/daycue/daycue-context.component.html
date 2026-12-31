@@ -1,0 +1,179 @@
+@if (dc.data(); as data) {
+  <div class="context-head">
+    <h2><mat-icon>person</mat-icon>{{ 'DAYCUE.memoryName' | translate }}</h2>
+    <small>{{
+      'DAYCUE.' +
+        (data.context.enabled
+          ? 'memoryOn'
+          : data.context.saved
+            ? 'memoryLocal'
+            : 'memoryOff') | translate
+    }}</small>
+  </div>
+  <p>{{ 'DAYCUE.memoryIntro' | translate }}</p>
+  @if (!open()) {
+    <div class="buttons">
+      <button
+        mat-stroked-button
+        [disabled]="loading() || dc.busy()"
+        (click)="edit()"
+      >
+        {{ 'DAYCUE.' + (data.context.saved ? 'memoryEdit' : 'memoryImport') | translate }}
+      </button>
+      @if (data.context.enabled) {
+        <button
+          mat-button
+          [disabled]="dc.busy()"
+          (click)="disable()"
+        >
+          {{ 'DAYCUE.memoryDisable' | translate }}
+        </button>
+      }
+      @if (data.context.saved) {
+        <button
+          mat-button
+          color="warn"
+          (click)="remove()"
+          [disabled]="dc.busy()"
+        >
+          {{ 'DAYCUE.memoryDelete' | translate }}
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="tools">
+      <div>
+        <strong>ChatGPT</strong>
+        <p>{{ 'DAYCUE.memoryChat' | translate }}</p>
+        <button
+          mat-stroked-button
+          (click)="copy()"
+        >
+          {{ 'DAYCUE.' + (copied() ? 'memoryCopied' : 'memoryCopy') | translate }}
+        </button>
+        <details>
+          <summary>{{ 'DAYCUE.memoryShow' | translate }}</summary>
+          <p>{{ 'DAYCUE.memoryPrompt' | translate }}</p>
+        </details>
+      </div>
+      <div>
+        <strong>Claude · Markdown · TXT</strong>
+        <p>{{ 'DAYCUE.memoryClaude' | translate }}</p>
+        <button
+          mat-stroked-button
+          [disabled]="loading()"
+          (click)="importFile()"
+        >
+          {{ 'DAYCUE.memoryFile' | translate }}
+        </button>
+      </div>
+    </div>
+    @if (parts().length) {
+      <div class="preview">
+        <strong>{{ 'DAYCUE.memoryPreview' | translate }}</strong>
+        @for (part of parts(); track $index) {
+          <label
+            ><input
+              type="checkbox"
+              [(ngModel)]="part.checked"
+            />{{ part.name }}</label
+          >
+          <pre>{{ part.text }}</pre>
+        }
+        <div class="buttons">
+          <button
+            mat-stroked-button
+            [disabled]="!hasFiles"
+            (click)="append()"
+          >
+            {{ 'DAYCUE.memoryAppend' | translate }}
+          </button>
+          <button
+            mat-button
+            (click)="parts.set([])"
+          >
+            {{ 'DAYCUE.cancel' | translate }}
+          </button>
+        </div>
+      </div>
+    }
+    <div class="context-head">
+      <label for="profileText"
+        ><strong>{{ 'DAYCUE.memoryDraft' | translate }}</strong></label
+      >
+      <small>{{ size }} / 4000</small>
+    </div>
+    <textarea
+      id="profileText"
+      autocomplete="off"
+      spellcheck="false"
+      rows="7"
+      [placeholder]="'DAYCUE.memoryExample' | translate"
+      [(ngModel)]="draft"
+    ></textarea>
+    <p>{{ 'DAYCUE.memoryPrivacy' | translate }}</p>
+    @if (size > 4000) {
+      <p role="alert">{{ 'DAYCUE.memorySize' | translate }}</p>
+    }
+    @if (data.selection.provider === 'chatgpt' && data.selection.mailboxes?.length) {
+      <label
+        ><input
+          type="checkbox"
+          [(ngModel)]="enabled"
+        />{{ 'DAYCUE.memoryEnable' | translate }}</label
+      >
+      @if (enabled) {
+        <p>{{ data.engine }} · {{ 'DAYCUE.memoryScope' | translate }}</p>
+        @for (b of data.boxes; track b.id) {
+          @if (data.selection.mailboxes?.includes(b.id)) {
+            <label
+              ><input
+                type="checkbox"
+                #box
+                [checked]="selected.has(b.id)"
+                (change)="choose(b.id, box.checked)"
+              />{{ b.email }}</label
+            >
+          }
+        }
+      }
+    } @else {
+      <p>{{ 'DAYCUE.memorySetup' | translate }}</p>
+    }
+    <div class="buttons">
+      <button
+        mat-flat-button
+        color="primary"
+        [disabled]="
+          !size ||
+          size > 4000 ||
+          dc.busy() ||
+          loading() ||
+          parts().length > 0 ||
+          (enabled && !selected.size)
+        "
+        (click)="save()"
+      >
+        {{ 'DAYCUE.' + (enabled ? 'memoryApply' : 'memorySaveLocal') | translate }}
+      </button>
+      <button
+        mat-button
+        [disabled]="loading()"
+        (click)="close()"
+      >
+        {{ 'DAYCUE.cancel' | translate }}
+      </button>
+    </div>
+  }
+  @if (data.context.invalid) {
+    <p role="alert">{{ 'DAYCUE.memoryFileError' | translate }}</p>
+  }
+  @if (message()) {
+    <p
+      class="callout"
+      role="status"
+    >
+      {{ 'DAYCUE.' + message() | translate }}
+    </p>
+  }
+}

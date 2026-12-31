@@ -30,6 +30,7 @@ import {
 import { JiraElectronApi } from './shared-with-frontend/jira-request.model';
 
 export interface ElectronAPI {
+  daycue(payload: Record<string, unknown>): Promise<unknown>;
   on(channel: string, listener: (...args: unknown[]) => void): void;
 
   // SYNC

@@ -1,5 +1,6 @@
 // TODO sort by direction
 export enum IPC {
+  DAYCUE = 'DAYCUE',
   SHUTDOWN_NOW = 'SHUTDOWN_NOW',
   EXIT = 'EXIT',
   RELAUNCH = 'RELAUNCH',

@@ -164,6 +164,14 @@ export class MagicNavConfigService {
       // Main Routes
       ...this._buildMainRoutesItems(),
 
+      {
+        type: 'route',
+        id: 'daycue',
+        label: 'DAYCUE.assistant',
+        icon: 'mark_email_unread',
+        route: '/daycue',
+      },
+
       // Plugin entries
       ...this._buildPluginItems(),
 

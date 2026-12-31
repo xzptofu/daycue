@@ -1,0 +1,627 @@
+<div class="workspace">
+  <div class="toolbar">
+    <nav>
+      @for (key of tabs; track key) {
+        <button
+          mat-button
+          [class.active]="tab() === key"
+          (click)="tab.set(key); search.set(''); box.set(''); result.set('')"
+        >
+          {{ 'DAYCUE.' + key | translate }}
+          @if (key === 'pending') {
+            · {{ dc.pending().length }}
+          }
+        </button>
+      }
+    </nav>
+    @if (dc.source() !== 'off' && tab() !== 'integrations') {
+      <button
+        mat-button
+        (click)="dc.run('refresh')"
+        [disabled]="dc.busy() || dc.data()?.syncing"
+      >
+        <mat-icon>refresh</mat-icon>{{ 'DAYCUE.refresh' | translate }}
+      </button>
+    }
+  </div>
+  @if (dc.error() || dc.data()?.warning; as error) {
+    <div
+      role="alert"
+      class="callout callout--warning"
+    >
+      {{ 'DAYCUE.' + error | translate }}
+    </div>
+  }
+  @if (result()) {
+    <div
+      class="callout"
+      role="status"
+    >
+      {{ 'DAYCUE.' + result() | translate }}
+      @if (result() === 'queuedNow') {
+        {{ enqueued }}
+      } @else if (result() !== 'scheduleSaved') {
+        <a routerLink="/tag/TODAY/tasks">{{ 'DAYCUE.home' | translate }} →</a>
+      }
+    </div>
+  }
+  @if (tab() === 'pipeline' && dc.source() !== 'off') {
+    @if (dc.data(); as data) {
+      @let q = data.pipeline;
+      <div class="flow">
+        <section>
+          <div class="headline">
+            <h2>{{ 'DAYCUE.syncHeading' | translate }}</h2>
+            <small
+              >{{ (data.syncing ? 'DAYCUE.syncing' : 'DAYCUE.lastSync') | translate }}
+              {{ data.synced.slice(11, 19) || '—' }}</small
+            >
+          </div>
+          @for (b of data.boxes; track b.id) {
+            <div class="row">
+              <span>{{ b.email }}</span>
+              <span>{{
+                !b.enabled
+                  ? ('DAYCUE.paused' | translate)
+                  : b.importing != null
+                    ? ('DAYCUE.syncing' | translate)
+                    : b.received + ' ' + ('DAYCUE.received' | translate)
+              }}</span>
+            </div>
+          } @empty {
+            <button
+              mat-button
+              (click)="tab.set('integrations')"
+            >
+              {{ 'DAYCUE.gmailTitle' | translate }} →
+            </button>
+          }
+        </section>
+        <section>
+          <div class="headline">
+            <h2>{{ 'DAYCUE.progressTitle' | translate }}</h2>
+            @if (q.paused || queuedCount()) {
+              <button
+                mat-button
+                [disabled]="dc.busy()"
+                (click)="dc.run('pause', { paused: !q.paused })"
+              >
+                {{ (q.paused ? 'DAYCUE.resumeQueue' : 'DAYCUE.pauseQueue') | translate }}
+              </button>
+            }
+          </div>
+          @if (coverage().total) {
+            <div class="row">
+              <span>{{ 'DAYCUE.coverage' | translate }}</span
+              ><strong>{{ coverage().done }} / {{ coverage().total }}</strong>
+            </div>
+            <div
+              class="meter"
+              role="progressbar"
+              [attr.aria-label]="'DAYCUE.coverage' | translate"
+              [attr.aria-valuenow]="coverage().done"
+              [attr.aria-valuemax]="coverage().total"
+            >
+              <div [style.width.%]="(coverage().done * 100) / coverage().total"></div>
+            </div>
+          } @else {
+            <p>
+              {{
+                (data.selection.provider === 'local'
+                  ? 'DAYCUE.localNote'
+                  : 'DAYCUE.emptyAnalysis'
+                ) | translate
+              }}
+            </p>
+          }
+          @if (q.paused) {
+            <p class="callout callout--warning">{{ 'DAYCUE.' + q.paused | translate }}</p>
+          }
+          @if (queuedCount()) {
+            <p>{{ 'DAYCUE.inProgress' | translate }} · {{ queuedCount() }}</p>
+          }
+          @if (eligible('remaining').length || eligible('retry').length) {
+            <div class="actions">
+              @if (eligible('remaining').length) {
+                <button
+                  mat-flat-button
+                  color="primary"
+                  [disabled]="dc.busy()"
+                  (click)="enqueue('remaining')"
+                >
+                  {{ 'DAYCUE.remaining' | translate }} ·
+                  {{ eligible('remaining').length }}
+                </button>
+              }
+              @if (eligible('retry').length) {
+                <button
+                  mat-stroked-button
+                  [disabled]="dc.busy()"
+                  (click)="enqueue('retry')"
+                >
+                  {{ 'DAYCUE.retry' | translate }} · {{ eligible('retry').length }}
+                </button>
+              }
+            </div>
+          }
+        </section>
+        <section>
+          <div class="headline">
+            <h2>{{ 'DAYCUE.usage' | translate }}</h2>
+            <a
+              href="https://chatgpt.com/settings/usage"
+              target="_blank"
+              rel="noreferrer"
+              >{{ 'DAYCUE.manageUsage' | translate }} ↗</a
+            >
+          </div>
+          <dl class="usage">
+            <div>
+              <dt>{{ 'DAYCUE.requests' | translate }}</dt>
+              <dd>{{ q.total | number }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'DAYCUE.inputTokens' | translate }}</dt>
+              <dd>{{ q.inputs === null ? '—' : (q.inputs | number) }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'DAYCUE.outputTokens' | translate }}</dt>
+              <dd>{{ q.outputs === null ? '—' : (q.outputs | number) }}</dd>
+            </div>
+          </dl>
+          <p class="note">{{ 'DAYCUE.tokenNote' | translate }}</p>
+          @if (q.known < q.total) {
+            <p class="note">
+              {{ 'DAYCUE.reported' | translate }} · {{ q.known }} / {{ q.total }}
+            </p>
+          }
+          @if (q.calls.length) {
+            <details>
+              <summary>{{ 'DAYCUE.recent' | translate }}</summary>
+              <div class="overflow">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>{{ 'DAYCUE.whenCall' | translate }}</th>
+                      <th>{{ 'DAYCUE.model' | translate }}</th>
+                      <th>{{ 'DAYCUE.duration' | translate }}</th>
+                      <th>{{ 'DAYCUE.inputTokens' | translate }}</th>
+                      <th>{{ 'DAYCUE.outputTokens' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (c of q.calls; track $index) {
+                      <tr>
+                        <td>{{ c.stamp.slice(5, 16).replace('T', ' ') }}</td>
+                        <td>
+                          {{ c.model }} · {{ c.effort }}
+                          @if (c.error) {
+                            <br />{{ 'DAYCUE.' + c.error | translate }}
+                          }
+                        </td>
+                        <td>{{ c.ms }}</td>
+                        <td>{{ c.inputs ?? '—' }}</td>
+                        <td>{{ c.outputs ?? '—' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          }
+        </section>
+      </div>
+    }
+  } @else if (tab() === 'integrations') {
+    <div class="prefs">
+      <div class="headline">
+        <h2>{{ 'DAYCUE.assistant' | translate }}</h2>
+        <button
+          mat-stroked-button
+          class="power"
+          [disabled]="!dc.available || dc.busy()"
+          (click)="switchMode(dc.source() === 'off' ? 'native' : 'off')"
+        >
+          {{ (dc.source() === 'off' ? 'DAYCUE.enable' : 'DAYCUE.off') | translate }}
+        </button>
+      </div>
+      @if (!dc.available) {
+        <p>{{ 'DAYCUE.desktop' | translate }}</p>
+      } @else if (dc.source() === 'off') {
+        <p>{{ 'DAYCUE.intro' | translate }}</p>
+      }
+      @if (dc.source() !== 'off' && dc.data(); as data) {
+        <section>
+          <div class="headline">
+            <h2><mat-icon>mail</mat-icon>{{ 'DAYCUE.mailSourceTitle' | translate }}</h2>
+            @if (data.configured) {
+              <button
+                mat-stroked-button
+                (click)="dc.run('gmailLogin')"
+                [disabled]="dc.busy()"
+              >
+                {{ 'DAYCUE.addGmail' | translate }}
+              </button>
+            }
+          </div>
+          <p class="note">{{ 'DAYCUE.sourceHelp' | translate }}</p>
+          @if (!data.boxes.length) {
+            @if (!data.configured) {
+              <p>
+                {{ 'DAYCUE.gmailCreate' | translate }} ·
+                <a
+                  href="https://console.cloud.google.com/auth/clients"
+                  target="_blank"
+                  rel="noreferrer"
+                  >Google Cloud ↗</a
+                >
+              </p>
+            }
+            <button
+              mat-stroked-button
+              (click)="dc.run('gmailClient')"
+              [disabled]="dc.busy()"
+            >
+              {{ 'DAYCUE.gmailImport' | translate }}
+            </button>
+          }
+          @for (b of data.boxes; track b.id) {
+            <div class="account">
+              <div class="row">
+                <div>
+                  <strong>{{ b.email }}</strong
+                  ><small
+                    >{{ (b.enabled ? 'DAYCUE.active' : 'DAYCUE.paused') | translate }} ·
+                    {{
+                      (data.selection.mailboxes?.includes(b.id)
+                        ? 'DAYCUE.aiEnabled'
+                        : 'DAYCUE.rule'
+                      ) | translate
+                    }}</small
+                  >
+                </div>
+                <button
+                  mat-button
+                  [disabled]="dc.busy()"
+                  (click)="saveMailbox(b.id, !b.enabled, b.blocked)"
+                >
+                  {{ (b.enabled ? 'DAYCUE.pause' : 'DAYCUE.startSync') | translate }}
+                </button>
+              </div>
+              <details>
+                <summary>{{ 'DAYCUE.manageBox' | translate }}</summary>
+                <p>{{ 'DAYCUE.privacySenders' | translate }}</p>
+                <input
+                  class="field"
+                  [placeholder]="'DAYCUE.senderHint' | translate"
+                  [ngModel]="blocked[b.id] ?? b.blocked.join(', ')"
+                  (ngModelChange)="blocked[b.id] = $event"
+                />
+                <div class="actions">
+                  <button
+                    mat-stroked-button
+                    [disabled]="dc.busy()"
+                    (click)="saveMailbox(b.id, b.enabled, b.blocked)"
+                  >
+                    {{ 'DAYCUE.saveBox' | translate }}
+                  </button>
+                  <button
+                    mat-button
+                    [disabled]="dc.busy()"
+                    (click)="dc.run('gmailLogin', { uid: b.id })"
+                  >
+                    {{ 'DAYCUE.reconnect' | translate }}
+                  </button>
+                  <button
+                    mat-button
+                    color="warn"
+                    (click)="remove(b.id)"
+                    [disabled]="dc.busy()"
+                  >
+                    {{ 'DAYCUE.disconnect' | translate }}
+                  </button>
+                </div>
+              </details>
+            </div>
+          }
+        </section>
+        <section>
+          <div class="headline">
+            <h2><mat-icon>psychology</mat-icon>{{ 'DAYCUE.modelTitle' | translate }}</h2>
+            @if (!data.accounts.length) {
+              <button
+                mat-stroked-button
+                data-oai-siwc-button
+                (click)="dc.run('login')"
+                [disabled]="dc.busy()"
+              >
+                Continue with ChatGPT
+              </button>
+            }
+          </div>
+          <p class="note">{{ 'DAYCUE.modelHelp' | translate }}</p>
+          @for (a of data.accounts; track a.id) {
+            <div class="account">
+              <div class="row">
+                <div>
+                  <strong>{{ a.name }}</strong
+                  ><small>{{
+                    data.selection.uid === a.id
+                      ? data.engine
+                      : ((a.signed ? 'DAYCUE.connected' : 'DAYCUE.signedOut') | translate)
+                  }}</small>
+                </div>
+                @if (a.granted) {
+                  <button
+                    mat-stroked-button
+                    (click)="account === a.id ? (account = '') : getModels(a.id)"
+                    [disabled]="dc.busy()"
+                  >
+                    {{
+                      (account === a.id ? 'DAYCUE.close' : 'DAYCUE.configure') | translate
+                    }}
+                  </button>
+                } @else {
+                  <button
+                    mat-button
+                    (click)="dc.run('login', { uid: a.id })"
+                    [disabled]="dc.busy()"
+                  >
+                    {{ 'DAYCUE.reconnect' | translate }}
+                  </button>
+                }
+              </div>
+              @if (account === a.id && dc.models().length && a.granted) {
+                <select
+                  class="field"
+                  [attr.aria-label]="'DAYCUE.model' | translate"
+                  [(ngModel)]="model"
+                  (ngModelChange)="resetEffort()"
+                >
+                  @for (option of dc.models(); track option.id) {
+                    <option [value]="option.id">
+                      {{ option.name }}
+                    </option>
+                  }
+                </select>
+                @if (efforts().length) {
+                  <label for="effort">{{ 'DAYCUE.effort' | translate }}</label>
+                  <select
+                    id="effort"
+                    class="field"
+                    [(ngModel)]="effort"
+                    (ngModelChange)="consent = false; dc.sample.set('')"
+                  >
+                    @for (level of efforts(); track level) {
+                      <option [value]="level">{{ level }}</option>
+                    }
+                  </select>
+                }
+                <p>{{ 'DAYCUE.testNote' | translate }}</p>
+                <button
+                  mat-stroked-button
+                  [disabled]="dc.busy()"
+                  (click)="configure(true)"
+                >
+                  {{ 'DAYCUE.testNow' | translate }}
+                </button>
+                @if (dc.sample()) {
+                  <p>{{ dc.sample() }}</p>
+                }
+                <p>{{ 'DAYCUE.aiMail' | translate }}</p>
+                @for (b of data.boxes; track b.id) {
+                  <label
+                    ><input
+                      type="checkbox"
+                      [checked]="selected.has(b.id)"
+                      #approved
+                      (change)="choose(b.id, approved.checked)"
+                    />{{ b.email }}</label
+                  >
+                }
+                <label
+                  ><input
+                    type="checkbox"
+                    [(ngModel)]="consent"
+                  />{{ 'DAYCUE.consent' | translate }}</label
+                >
+                <button
+                  mat-flat-button
+                  color="primary"
+                  (click)="configure(false)"
+                  [disabled]="dc.busy() || !selected.size || !consent"
+                >
+                  {{ 'DAYCUE.apply' | translate }}
+                </button>
+              }
+            </div>
+          }
+          @if (data.accounts.length) {
+            <details>
+              <summary>{{ 'DAYCUE.manageAI' | translate }}</summary>
+              @for (a of data.accounts; track a.id) {
+                <div class="row">
+                  <span>{{ a.name }}</span>
+                  <div>
+                    <button
+                      mat-button
+                      [disabled]="dc.busy()"
+                      (click)="dc.run('login', { uid: a.id })"
+                    >
+                      {{ 'DAYCUE.reconnect' | translate }}
+                    </button>
+                    @if (a.signed) {
+                      <button
+                        mat-button
+                        [disabled]="dc.busy()"
+                        (click)="dc.run('logout', { uid: a.id }); account = ''"
+                      >
+                        {{ 'DAYCUE.logout' | translate }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+              <div class="actions">
+                <button
+                  mat-stroked-button
+                  data-oai-siwc-button
+                  (click)="dc.run('login')"
+                  [disabled]="dc.busy()"
+                >
+                  Continue with ChatGPT
+                </button>
+                @if (data.selection.provider !== 'local') {
+                  <button
+                    mat-button
+                    (click)="dc.run('provider', { provider: 'local' })"
+                    [disabled]="dc.busy()"
+                  >
+                    {{ 'DAYCUE.useLocal' | translate }}
+                  </button>
+                }
+              </div>
+            </details>
+          }
+        </section>
+        <section><daycue-context /></section>
+        <section>
+          <h2><mat-icon>schedule</mat-icon>{{ 'DAYCUE.preferences' | translate }}</h2>
+          <label
+            ><input
+              type="checkbox"
+              [checked]="dc.visible()"
+              (change)="dc.toggleVisibility()"
+            />{{ 'DAYCUE.showBrief' | translate }}</label
+          >
+          <label
+            ><input
+              type="checkbox"
+              [ngModel]="automatic ?? data.pipeline.automatic"
+              (ngModelChange)="automatic = $event"
+            />{{ 'DAYCUE.autoNew' | translate }}</label
+          >
+          <div class="row">
+            <label
+              >{{ 'DAYCUE.intervalMinutes' | translate
+              }}<input
+                class="field minutes"
+                type="number"
+                min="1"
+                max="1440"
+                [ngModel]="minutes ?? data.pipeline.minutes"
+                (ngModelChange)="minutes = $event"
+            /></label>
+            <button
+              mat-stroked-button
+              [disabled]="dc.busy()"
+              (click)="saveSchedule()"
+            >
+              {{ 'DAYCUE.saveSchedule' | translate }}
+            </button>
+          </div>
+        </section>
+        @if (dc.status()) {
+          <p
+            role="status"
+            class="callout"
+          >
+            {{ 'DAYCUE.' + dc.status() | translate }}
+          </p>
+        }
+      }
+    </div>
+  } @else {
+    @if (dc.source() === 'off') {
+      <p>{{ 'DAYCUE.offHint' | translate }}</p>
+      <button
+        mat-stroked-button
+        (click)="tab.set('integrations')"
+      >
+        {{ 'DAYCUE.integrations' | translate }}
+      </button>
+    } @else {
+      <div class="filters">
+        <input
+          class="field"
+          type="search"
+          [placeholder]="'DAYCUE.placeholder' | translate"
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event)"
+        />
+        <select
+          class="field"
+          [attr.aria-label]="'DAYCUE.allBoxes' | translate"
+          [ngModel]="box()"
+          (ngModelChange)="box.set($event)"
+        >
+          <option value="">{{ 'DAYCUE.allBoxes' | translate }}</option>
+          @for (b of dc.data()?.boxes; track b.id) {
+            <option [value]="b.email">{{ b.email }}</option>
+          }
+        </select>
+      </div>
+      @for (m of filtered(); track m.id) {
+        <article>
+          <div class="sender">
+            <strong>{{ m.sender }}</strong
+            ><time>{{ m.stamp.slice(0, 16).replace('T', ' ') }}</time>
+            @if (tab() === 'allMail') {
+              <small>{{ 'DAYCUE.' + m.state | translate }}</small>
+            }
+          </div>
+          <h3>{{ m.title }}</h3>
+          <p>{{ m.summary }}</p>
+          @if (m.reason && m.summary !== m.reason) {
+            <p class="reason">{{ m.reason }}</p>
+          }
+          <div class="origin">
+            <span>{{ m.address }}</span>
+            @if (m.thread) {
+              <a
+                [href]="original(m)"
+                rel="noreferrer"
+                target="_blank"
+                >{{ 'DAYCUE.original' | translate }} ↗</a
+              >
+            }
+          </div>
+          <div class="actions">
+            @if (m.state === 'pending') {
+              <button
+                mat-flat-button
+                color="primary"
+                [disabled]="dc.busy() || approving()"
+                (click)="accept(m)"
+              >
+                {{ 'DAYCUE.review' | translate }}
+              </button>
+              <button
+                mat-button
+                [disabled]="dc.busy() || approving()"
+                (click)="decide(m, 'ignored')"
+              >
+                {{ 'DAYCUE.ignore' | translate }}
+              </button>
+            } @else if (m.state !== 'added') {
+              <button
+                mat-stroked-button
+                [disabled]="dc.busy() || approving()"
+                (click)="decide(m, 'pending')"
+              >
+                {{ 'DAYCUE.suggest' | translate }}
+              </button>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p>
+          {{
+            (dc.busy() || dc.data()?.syncing ? 'DAYCUE.loading' : 'DAYCUE.noMatch')
+              | translate
+          }}
+        </p>
+      }
+    }
+  }
+</div>

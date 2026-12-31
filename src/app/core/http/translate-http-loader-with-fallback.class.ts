@@ -6,7 +6,8 @@ import {
   TranslateMultiHttpLoaderConfig,
 } from '@ngx-translate/http-loader';
 import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import DAYCUE from './daycue-locales.json';
+import { map, catchError } from 'rxjs/operators';
 import { Log } from '../log';
 import { DEFAULT_LANGUAGE } from '../locale.constants';
 import EN_TRANSLATIONS from '../../../assets/i18n/en.json';
@@ -62,6 +63,10 @@ export class TranslateHttpLoaderWithFallback implements TranslateLoader {
         }
         throw err;
       }),
+      map((messages) => ({
+        ...messages,
+        DAYCUE: DAYCUE[lang as keyof typeof DAYCUE] ?? DAYCUE.en,
+      })),
     );
   }
 

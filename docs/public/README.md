@@ -20,6 +20,10 @@ The migration from [`docs/wiki`](../wiki/) is in progress.
 New and converted pages belong here.
 See the [documentation guide](../documentation-guide.md) for the workflow and checks, and the [diataxis skill](../../.agents/skills/diataxis/SKILL.md) for the writing method.
 
+## Daycue
+
+- [Turn an email into a task in Daycue](how-to/review-mail-in-daycue.md)
+
 ## Related
 
 - [Documentation guide](../documentation-guide.md) — repository-specific rules

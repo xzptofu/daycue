@@ -9,6 +9,7 @@ import {
   TRANSLATE_HTTP_LOADER_CFG,
   TranslateHttpLoaderWithFallback,
 } from './translate-http-loader-with-fallback.class';
+import DAYCUE from './daycue-locales.json';
 import EN_TRANSLATIONS from '../../../assets/i18n/en.json';
 
 describe('TranslateHttpLoaderWithFallback', () => {
@@ -35,7 +36,7 @@ describe('TranslateHttpLoaderWithFallback', () => {
   it('returns the parsed translations on success', (done) => {
     // `unknown` avoids the deep recursive `TranslationObject` type blowing up inference.
     loader.getTranslation('en').subscribe((res: unknown) => {
-      expect(res).toEqual({ HELLO: 'Hello' });
+      expect(res).toEqual({ HELLO: 'Hello', DAYCUE: DAYCUE.en });
       done();
     });
 
@@ -47,7 +48,7 @@ describe('TranslateHttpLoaderWithFallback', () => {
       next: (res: unknown) => {
         // The whole bundled en.json is returned so the app boots with readable
         // text rather than raw keys.
-        expect(res).toBe(EN_TRANSLATIONS as unknown as object);
+        expect(res).toEqual({ ...EN_TRANSLATIONS, DAYCUE: DAYCUE.en });
         done();
       },
       error: () => done.fail('should not error on a status-0 failure'),
@@ -61,7 +62,7 @@ describe('TranslateHttpLoaderWithFallback', () => {
   it('falls back to bundled English even for a non-English language on a status-0 error', (done) => {
     loader.getTranslation('de').subscribe({
       next: (res: unknown) => {
-        expect(res).toBe(EN_TRANSLATIONS as unknown as object);
+        expect(res).toEqual({ ...EN_TRANSLATIONS, DAYCUE: DAYCUE.en });
         done();
       },
       error: () => done.fail('should not error on a status-0 failure'),

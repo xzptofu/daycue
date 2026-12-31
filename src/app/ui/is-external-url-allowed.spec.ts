@@ -48,6 +48,7 @@ describe('isExternalUrlSchemeAllowed', () => {
       'claude://claude.ai/project/abcdefgh-1234-5678-9abc-def012345678',
       // Our own scheme (#12606): only the link "Copy task link" produces
       'superproductivity://open-task?id=Xh7mR2kq9VbN4tYc1LpZs',
+      'daycue://open-task?id=Xh7mR2kq9VbN4tYc1LpZs',
       'SuperProductivity://Open-Task?id=Xh7mR2kq9VbN4tYc1LpZs',
       'superproductivity://open-task?id=a%2Fb%20c',
       // Microsoft Store: only the rating form of our own listing
@@ -86,6 +87,7 @@ describe('isExternalUrlSchemeAllowed', () => {
         'parallelcode:',
         'claude:',
         'superproductivity:',
+        'daycue:',
         'snapnote:',
         'ms-windows-store:',
       ]);
@@ -132,7 +134,9 @@ describe('isExternalUrlSchemeAllowed', () => {
       'claude://evil/chat/12345670',
       // Our own scheme: a synced note must not trigger any other action on click
       'superproductivity:',
+      'daycue:',
       'superproductivity://',
+      'daycue://create-task?title=invalid',
       'superproductivity://create-task/Evil',
       'superproductivity://create-task?title=Evil',
       'superproductivity://complete-task?title=Mine',

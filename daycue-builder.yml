@@ -1,0 +1,36 @@
+appId: org.daycue.desktop
+productName: Daycue
+electronDist: node_modules/electron/dist
+asar: true
+npmRebuild: false
+directories:
+  output: .tmp/daycue-mac
+files:
+  - electron/**/*
+  - '!electron/**/*.ts'
+  - '!electron/**/*.test.cjs'
+  - '!electron/**/*.js.map'
+  - .tmp/angular-dist/**/*
+  - LICENSE
+  - NOTICE
+  - '!**/@capacitor/**'
+  - '!**/@material-symbols/**'
+  - '!**/hash-wasm/**'
+  - '!**/uuidv7/**'
+extraResources:
+  - from: .tmp/worker/daycue-assistant
+    to: assistant
+extraMetadata:
+  name: daycue
+  productName: Daycue
+  version: 0.6.0
+  description: Personal tasks and time tracking with an optional inbox assistant
+mac:
+  category: public.app-category.productivity
+  icon: build/daycue.icns
+  identity: null
+  notarize: false
+  target: dir
+protocols:
+  - name: Daycue
+    schemes: [daycue]

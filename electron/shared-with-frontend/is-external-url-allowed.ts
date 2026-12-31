@@ -64,6 +64,7 @@ export const ALLOWED_EXTERNAL_URL_SCHEMES = [
   // `open-task?id=<id>`: the other actions create or complete tasks, control
   // tracking or feed the OAuth flow, and a synced note must not trigger them.
   'superproductivity:',
+  'daycue:',
   // SnapNote note links (#12606). Its URL handler is undocumented, so this is
   // restricted below in `isExternalUrlSchemeAllowed` to the one form known to
   // carry only an opaque id.
@@ -149,7 +150,7 @@ export const isExternalUrlSchemeAllowed = (url: unknown): boolean => {
     const path = parsed.pathname;
     return path.startsWith('/chat/') || path.startsWith('/project/');
   }
-  if (parsed.protocol === 'superproductivity:') {
+  if (parsed.protocol === 'superproductivity:' || parsed.protocol === 'daycue:') {
     return isOpenTaskUrl(trimmed);
   }
   if (parsed.protocol === 'snapnote:') {

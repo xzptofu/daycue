@@ -56,6 +56,7 @@ import {
 } from '../../features/config/form-cfgs/app-features-form.const';
 import { FormlyFieldConfig } from '@ngx-formly/core';
 import { ConfigSoundFormComponent } from '../../features/config/config-sound-form/config-sound-form.component';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SyncProviderManager } from '../../op-log/sync-providers/provider-manager.service';
 import { SyncConfigService } from '../../imex/sync/sync-config.service';
@@ -112,6 +113,7 @@ const LINKED_SECTION_HIGHLIGHT_MS = 4000;
   styleUrls: ['./config-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterLink,
     ThemeSelectorComponent,
     ConfigSectionComponent,
     ConfigFormComponent,

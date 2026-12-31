@@ -1,0 +1,220 @@
+:host {
+  display: block;
+  height: 100%;
+  overflow: auto;
+}
+.workspace {
+  max-width: 830px;
+  margin: auto;
+  padding: var(--s2) var(--s3) var(--s8);
+  overflow-wrap: anywhere;
+}
+.toolbar,
+nav,
+.filters,
+.actions,
+label,
+.headline,
+.row,
+.sender,
+.origin,
+h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--s);
+  flex-wrap: wrap;
+}
+.toolbar,
+.headline,
+.row {
+  justify-content: space-between;
+}
+.toolbar {
+  padding-bottom: var(--s2);
+  border-bottom: 1px solid var(--divider);
+}
+.active {
+  background: var(--card-bg);
+}
+section,
+article {
+  padding: var(--s3) 0;
+}
+article + article,
+section + section,
+.prefs > section:first-of-type {
+  border-top: 1px solid var(--divider);
+}
+.filters {
+  margin-top: var(--s3);
+}
+.filters input {
+  flex: 1;
+}
+.field {
+  max-width: 100%;
+  min-width: 0;
+  padding: var(--s);
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--separator);
+  background: var(--card-bg);
+  border-radius: var(--radius-sm);
+}
+.account .field {
+  width: 100%;
+}
+p,
+small,
+time,
+dt,
+.origin {
+  color: var(--text-color-muted);
+  line-height: 1.6;
+}
+small,
+time,
+dt,
+.note,
+.origin,
+.reason {
+  font-size: 0.9em;
+}
+h2,
+h3 {
+  text-align: start;
+  margin: 0;
+  font-size: 1.17em;
+  letter-spacing: -0.01em;
+}
+h2 mat-icon {
+  color: var(--brand);
+  font-size: 20px;
+  line-height: 24px;
+}
+h3 {
+  margin: var(--s) 0;
+}
+p {
+  margin: var(--s) 0;
+}
+a,
+summary {
+  color: var(--brand);
+  cursor: pointer;
+}
+summary {
+  font-size: 0.94em;
+}
+label {
+  align-items: baseline;
+  flex-wrap: nowrap;
+  margin: var(--s2) 0;
+}
+.headline {
+  margin-bottom: var(--s);
+}
+.prefs > .headline {
+  margin: var(--s2) 0;
+}
+.row {
+  padding: var(--s) 0;
+}
+.row small {
+  display: block;
+}
+.row strong {
+  font-weight: 550;
+}
+.account {
+  padding: var(--s) 0;
+}
+.account + .account {
+  border-top: 1px solid var(--divider);
+}
+.account details {
+  padding-bottom: var(--s);
+}
+.actions {
+  margin-top: var(--s2);
+}
+.sender {
+  font-size: 0.92em;
+  gap: var(--s2);
+}
+.sender time {
+  margin-inline-start: auto;
+}
+.reason {
+  margin: var(--s-half) 0;
+}
+.origin {
+  gap: var(--s2);
+}
+.minutes {
+  width: 6em;
+}
+.meter {
+  background: var(--divider);
+  border-radius: var(--radius-sm);
+  height: var(--s);
+  overflow: hidden;
+}
+.meter div {
+  background: var(--brand);
+  height: 100%;
+}
+.usage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--card-bg);
+  padding: var(--s2);
+  border-radius: var(--radius-lg);
+}
+.usage div + div {
+  border-inline-start: 1px solid var(--divider);
+  padding-inline-start: var(--s2);
+}
+dd {
+  font-size: 1.4em;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  margin: var(--s-half) 0 0;
+}
+.overflow {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  text-align: start;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  white-space: nowrap;
+  text-align: start;
+  padding: var(--s) var(--s-half);
+  border-bottom: 1px solid var(--divider);
+}
+@media (max-width: 580px) {
+  .workspace {
+    padding-inline: var(--s2);
+  }
+  nav {
+    gap: 0;
+  }
+  .usage {
+    display: block;
+  }
+  .usage div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .usage div + div {
+    border-inline-start: none;
+    padding-inline-start: 0;
+  }
+}

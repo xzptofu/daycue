@@ -1,3 +1,4 @@
+import { initDaycue } from './daycue';
 import { initIpcInterfaces } from './ipc-handler';
 import { initPluginOAuth } from './plugin-oauth';
 import { initCertTrust } from './cert-trust';
@@ -37,7 +38,7 @@ import { START_MINIMIZED_ARG } from './start-minimized';
 import * as fs from 'fs';
 
 const ICONS_FOLDER = __dirname + '/assets/icons/';
-const APP_DISPLAY_NAME = 'Super Productivity';
+const APP_DISPLAY_NAME = 'Daycue';
 // Filename of the .desktop entry electron-builder installs, i.e.
 // `${linux.executableName}.desktop`. The `.desktop` suffix is required and is
 // what Electron's own default uses: `Browser::SetAsDefaultProtocolClient` hands
@@ -442,6 +443,7 @@ export const startApp = (): void => {
       isStartMinimized,
     });
 
+    initDaycue(mainWin);
     initPluginOAuth(mainWin);
 
     // Process pending protocol URLs once the renderer has fully booted

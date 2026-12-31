@@ -55,6 +55,29 @@
     [swipeEnabled]="!isOpeningMobileNav()"
     [style.pointer-events]="isOpeningMobileNav() ? 'none' : null"
   >
+    @if (!isMobile() && isFullMode() && sidenavWidth() >= 210) {
+      <div
+        class="daycue-name"
+        aria-label="Daycue"
+      >
+        <svg
+          viewBox="0 0 32 32"
+          width="18"
+          height="18"
+          aria-hidden="true"
+        >
+          <path
+            d="M9 5h7a11 11 0 0 1 0 22H9M3 15l6 6 10-10"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="3.6"
+          />
+        </svg>
+        Daycue
+      </div>
+    }
     <!-- Desktop Toggle Button (inside sidenav) -->
     @if (!isMobile()) {
       <button

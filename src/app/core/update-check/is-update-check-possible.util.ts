@@ -25,6 +25,8 @@ export const isUpdateCheckPossible = (): boolean => {
     // service worker (InitialPwaUpdateCheckService).
     return false;
   }
+  // A Daycue build must not offer an upstream installer as a Daycue update.
+  if (typeof window.ea?.daycue === 'function') return false;
   const channel = window.ea?.getDistChannel?.();
   return !channel || !SELF_UPDATING_CHANNELS.includes(channel);
 };

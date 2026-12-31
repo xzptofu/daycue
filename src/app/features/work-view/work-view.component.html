@@ -112,6 +112,9 @@
         </header>
       }
 
+      @if (isOnTodayList() && !pluginEmbedId()) {
+        <daycue-brief class="task-list-wrapper" />
+      }
       @if (pluginEmbedId(); as embedId) {
         @defer (on immediate) {
           <plugin-index

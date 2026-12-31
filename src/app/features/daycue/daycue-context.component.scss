@@ -1,0 +1,77 @@
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.context-head,
+.buttons,
+h2,
+label {
+  display: flex;
+  align-items: center;
+  gap: var(--s);
+  flex-wrap: wrap;
+}
+.context-head {
+  justify-content: space-between;
+}
+h2 {
+  margin: 0;
+  font-size: 1.17em;
+  letter-spacing: -0.01em;
+}
+mat-icon,
+summary {
+  color: var(--brand);
+}
+summary {
+  cursor: pointer;
+  margin-top: var(--s);
+  font-size: 0.9em;
+}
+small,
+p {
+  font-size: 0.92em;
+  color: var(--text-color-muted);
+  line-height: 1.6;
+  margin: var(--s) 0;
+}
+label,
+.buttons {
+  margin-top: var(--s);
+}
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+  gap: var(--s2);
+  margin: var(--s2) 0;
+}
+.tools > div,
+.preview {
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  padding: var(--s2);
+}
+textarea,
+pre {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--s2);
+  background: var(--card-bg);
+  font: inherit;
+  line-height: 1.6;
+  color: inherit;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--separator);
+  margin: var(--s) 0;
+  resize: vertical;
+  white-space: pre-wrap;
+}
+pre {
+  max-height: 12em;
+  overflow: auto;
+  font-size: 0.9em;
+}
+.preview {
+  max-height: 24em;
+  overflow: auto;
+}

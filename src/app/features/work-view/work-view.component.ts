@@ -24,6 +24,7 @@ import {
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
 
+import { DaycueBriefComponent } from '../daycue/daycue-brief.component';
 import { TaskService } from '../tasks/task.service';
 import { IssueProviderService } from '../issue/issue-provider.service';
 import { TaskArchiveOrchestratorService } from '../tasks/task-archive-orchestrator.service';
@@ -165,6 +166,7 @@ const INITIAL_CUSTOMIZED_UNDONE_TASKS: CustomizedUndoneTasks = { list: [] };
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DaycueBriefComponent,
     CdkDropListGroup,
     CdkDropList,
     CdkDrag,

@@ -128,3 +128,15 @@ data/
 
 # Generated App Store Connect "What's New" notes (see tools/prepare-appstore-release-notes.js)
 /fastlane/appstore_metadata
+
+# Daycue local runtime (never include user data)
+/assistant/.venv/
+__pycache__/
+*.pyc
+*.sqlite*
+**/.data/
+/assistant/config.toml
+/assistant/*credentials*.json
+/assistant/client_secret*.json
+/assistant/.data/
+/assistant/token.json

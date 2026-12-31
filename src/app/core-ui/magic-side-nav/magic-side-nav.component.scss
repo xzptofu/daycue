@@ -219,6 +219,25 @@
   // Note: Theme colors are handled by CSS variables above
 }
 
+.daycue-name {
+  position: absolute;
+  inset-inline-start: 50%;
+  transform: translateX(-40%);
+  top: calc(var(--s) + var(--s-half));
+  display: flex;
+  align-items: center;
+  gap: var(--s-half);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--text-color);
+  pointer-events: none;
+
+  svg {
+    color: var(--brand);
+  }
+}
+
 // Sidebar toggle button (desktop)
 .mode-toggle {
   --top: 8px;

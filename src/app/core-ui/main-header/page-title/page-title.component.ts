@@ -530,6 +530,7 @@ export class PageTitleComponent {
   private static readonly _ROUTE_SECTIONS: ReadonlyArray<
     readonly [RegExp, string, string]
   > = [
+    [/daycue$/, 'DAYCUE.assistant', 'mark_email_unread'],
     [/schedule$/, T.MH.SCHEDULE, NAV_SECTION_ICON.SCHEDULE],
     [/planner$/, T.MH.PLANNER, NAV_SECTION_ICON.PLANNER],
     // `/boards` or one view, `/boards/<id>` (titled with the view, see below).
